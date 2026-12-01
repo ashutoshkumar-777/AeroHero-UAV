@@ -1,6 +1,4 @@
-# AeroHero-UAV
-Smartphone-Controlled Drone
-# AeroLink-UAV 2.0
+# AeroHero-UAV 
 
 ### Smartphone-Controlled  Drone
 
