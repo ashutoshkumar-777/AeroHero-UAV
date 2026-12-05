@@ -1,56 +1,82 @@
-# AeroHero-UAV 
 
-### Smartphone-Controlled  Drone
+# AeroHero-UAV 🚁
 
-AeroHero-UAV is a lightweight brushless racing drone project developed for ROBOTHON racing competitions.
+### Engineering an Intelligent Racing Drone
 
-The project combines embedded systems, flight controllers, wireless communication and web application development.
+AeroHero-UAV is an engineering-focused racing drone project aimed at developing a compact, responsive, and reliable unmanned aerial vehicle (UAV).
 
-## Project Goals
+The project explores drone hardware, embedded systems, sensor integration, flight control, wireless communication, and a mobile-friendly Ground Control Station (GCS).
 
-- Build a lightweight racing quadcopter.
-- Develop a smartphone-based web controller.
-- Establish Wi-Fi communication using ESP32.
-- Use Betaflight for flight stabilization.
-- Measure latency, responsiveness and flight performance.
+## 🎯 Project Objectives
 
-## Technology Stack
+- Develop a functional racing drone.
+- Integrate sensors for attitude and environmental measurements.
+- Explore embedded programming using ESP32.
+- Understand flight controller configuration and stabilization.
+- Develop a mobile-friendly ground control interface.
+- Implement wireless telemetry and communication.
+- Test and validate the system through simulations and controlled experiments.
+
+## 🧩 System Overview
+
+The project is divided into four major subsystems:
+
+1. **Flight Control System** – Handles stabilization and motor control.
+2. **Embedded System** – ESP32-based sensor experiments and telemetry.
+3. **Hardware System** – Frame, motors, ESC, battery, sensors, and electronics.
+4. **Ground Control Station** – A web-based interface for monitoring and communication.
+
+## 🔧 Technologies & Components
 
 | Area | Technology |
 |---|---|
-| Embedded programming | C++ |
 | Microcontroller | ESP32 |
-| Flight firmware | Betaflight |
-| Web frontend | HTML, CSS, JavaScript |
-| Communication | WebSocket |
-| Flight-controller protocol | MSP |
-| Development environment | VS Code, PlatformIO |
+| Programming | C / C++ |
+| Sensors | MPU6050, Ultrasonic |
+| Communication | Wi-Fi / Serial |
+| Ground Control | HTML, CSS, JavaScript |
+| Version Control | Git & GitHub |
+| Simulation | SITL (planned) |
 
-## Repository Structure
+## 📁 Repository Structure
 
-- `docs/` — Project documentation
-- `hardware/` — Components, BOM and wiring
-- `firmware/` — ESP32 and flight-controller software
-- `ground-control-app/` — Smartphone remote
-- `communication/` — Wireless communication protocol
-- `testing/` — Hardware and software testing
-- `simulation/` — Simulation resources
-- `performance/` — Racing performance records
-- `research/` — Technical references
-- `presentations/` — Project presentations
+The repository will contain:
 
-## System Architecture
+- `docs/` – Project documentation and architecture
+- `hardware/` – Components, circuits, wiring, and assembly
+- `firmware/` – ESP32 code and flight controller configuration
+- `ground-control-station/` – Web-based monitoring interface
+- `protocols/` – Communication and telemetry documentation
+- `simulation/` – Simulation setup and results
+- `testing/` – Test cases and validation reports
+- `media/` – Project images and demonstration videos
 
-Smartphone → Wi-Fi → ESP32 → Flight Controller → ESC → Brushless Motors
+## 🚀 Development Roadmap
 
-## Development Status
+- [ ] Project documentation
+- [ ] Component selection and budget planning
+- [ ] MPU6050 sensor testing
+- [ ] Ultrasonic sensor testing
+- [ ] Combined sensor integration
+- [ ] Flight controller selection and configuration
+- [ ] Hardware assembly
+- [ ] Ground Control Station development
+- [ ] Telemetry integration
+- [ ] Simulation and validation
+- [ ] Controlled flight testing
 
-Under development.
+## ⚠️ Safety
 
-## Safety
+Flight stabilization and motor control must be handled by a suitable dedicated flight controller. ESP32 sensor experiments are not a substitute for a validated flight-control system.
 
-The smartphone Wi-Fi control interface is experimental. Flight testing requires validated receiver/failsafe configuration, independent disarm capability and compliance with competition and applicable aviation requirements.
+All propulsion testing and flight trials will follow appropriate electrical, battery, and operational safety procedures.
 
-## Project Objective
+## 👨‍💻 Project Status
 
-To develop an affordable racing drone while learning embedded programming, wireless communication, flight-control systems and web development.
+**Status:** Initial Development
+
+This repository documents the complete development journey of AeroHero-UAV, including design decisions, experiments, implementation, testing, and improvements.
+
+---
+
+*Built with curiosity, engineering, and experimentation.*
