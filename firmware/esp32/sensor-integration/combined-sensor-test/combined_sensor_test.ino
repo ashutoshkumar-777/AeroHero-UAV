@@ -1,4 +1,4 @@
-```cpp
+
 /*
  * Project: AeroHero-UAV
  * Module: Combined Sensor Integration
@@ -156,4 +156,4 @@ void readUltrasonic() {
 
   Serial.println("============================");
 }
-```
+
