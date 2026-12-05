@@ -1,0 +1,17 @@
+
+Component,Quantity,Category,Specification to Confirm,Estimated Cost (INR),Actual Cost (INR),Purchase Status,Notes
+Drone Frame,1,Mechanical,Frame size and wheelbase,,,Not Purchased,Select according to racing requirements
+Brushless Motors,4,Propulsion,Motor KV and size,,,Not Purchased,Must match propellers and battery
+ESC,1,Propulsion,4-in-1 or individual ESC and current rating,,,Not Purchased,Must be compatible with motors and battery
+Flight Controller,1,Control,Firmware compatibility and mounting size,,,Not Purchased,Dedicated flight stabilization
+LiPo Battery,1,Power,Cell count capacity and discharge rating,,,Not Purchased,Must match ESC and motor requirements
+Propeller Sets,2,Propulsion,Size pitch and rotation direction,,,Not Purchased,Keep spare propellers
+LiPo Balance Charger,1,Power,Compatible cell count and charging current,,,Not Purchased,Required for safe LiPo charging
+ESP32 Development Board,1,Embedded System,Board variant and GPIO availability,,,Not Purchased,Companion controller
+MPU6050 Module,1,Sensor,I2C compatibility,,,Available or To Confirm,External sensor experimentation
+Ultrasonic Sensor,1,Sensor,Model and operating voltage,,,Available or To Confirm,Distance measurement experiments
+Buck Converter,1,Power,Input output voltage and current rating,,,Not Purchased,Regulated power supply
+Buzzer,1,Electronics,Voltage and compatibility,,,Not Purchased,Status indication
+Power Distribution Board,1,Power,Current and voltage rating,,,Not Purchased,May be integrated with ESC
+Wires and Connectors,1,Electronics,Wire gauge and connector type,,,Not Purchased,Power and signal connections
+Battery Strap,1,Mechanical,Compatible with frame,,,Not Purchased,Battery mounting
