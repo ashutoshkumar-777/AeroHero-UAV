@@ -42,16 +42,28 @@ firmware/
 
 Additional directories and files will be created as development progresses.
 
+
 ## 4. Development Environment
 
-The initial firmware development uses:
+The primary firmware build environment for AeroHero-UAV is PlatformIO.
 
-- Arduino IDE
-- ESP32 board package
+The project uses:
+
+- PlatformIO Core / PlatformIO IDE
+- Arduino framework for ESP32
+- ESP32 DevKit development board (provisional target)
 - C/C++
 - Adafruit MPU6050 library
 - Adafruit Unified Sensor library
+- Adafruit BusIO library
 - Serial Monitor for debugging
+
+The root-level `platformio.ini` defines the build environment and dependencies.
+
+Standalone sensor-test sketches are maintained separately from the main firmware application.
+
+Arduino IDE may be used for isolated sensor experiments, but PlatformIO is the primary build system for the integrated firmware.
+
 
 ## 5. Development Phases
 
