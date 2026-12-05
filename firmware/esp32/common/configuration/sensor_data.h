@@ -1,4 +1,4 @@
-```cpp
+
 /*
  * Project: AeroHero-UAV
  * File: sensor_data.h
@@ -56,4 +56,3 @@ struct SensorData {
 };
 
 #endif
-```
