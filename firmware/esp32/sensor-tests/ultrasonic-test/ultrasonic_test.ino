@@ -1,4 +1,4 @@
-```cpp
+
 /*
  * Project: AeroHero-UAV
  * Module: Ultrasonic Sensor Test
@@ -66,4 +66,3 @@ void loop() {
 
   delay(200);
 }
-```
