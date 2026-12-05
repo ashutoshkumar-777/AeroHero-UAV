@@ -10,19 +10,21 @@ bool SensorManager::begin() {
     return initialized;
 }
 
+
 bool SensorManager::readAll(SensorData &data) {
-    if (!initialized) {
-        data.mpu6050.valid = false;
-        data.ultrasonic.valid = false;
-        return false;
-    }
+
+    // Read each sensor independently.
+    // A failure in one sensor must not block the other.
 
     bool mpuReadSuccess = mpu6050.read(data.mpu6050);
+
     bool ultrasonicReadSuccess = ultrasonic.read(data.ultrasonic);
 
-    // Both sensor readings must succeed for a complete update.
+    // Return true only when both readings succeed.
+    // Individual sensor data remains available when only one succeeds.
     return mpuReadSuccess && ultrasonicReadSuccess;
 }
+
 
 bool SensorManager::isInitialized() const {
     return initialized;
