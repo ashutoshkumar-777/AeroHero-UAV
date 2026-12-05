@@ -1,4 +1,4 @@
-```cpp
+
 /*
  * Project: AeroHero-UAV
  * File: sensor_config.h
@@ -50,4 +50,3 @@
 #define SERIAL_BAUD_RATE 115200
 
 #endif
-```
