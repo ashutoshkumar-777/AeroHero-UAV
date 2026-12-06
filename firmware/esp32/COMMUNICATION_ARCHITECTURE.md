@@ -184,13 +184,15 @@ A connected web page, successful serial transmission, or received heartbeat alon
 | Mobile Web GCS frontend | Initial UI committed; phone-browser test pending |
 | WebSocket message parser and range/sequence checks | Implemented; host-side input mapping tests pass in CI |
 | Sensor telemetry serialization | Initial implementation committed; hardware test pending |
-| Phone/FC link monitoring | Partial; no FC link exists until adapter selection |
-| FC protocol adapter | Locked stub; ArduPilot selected, exact board/UART configuration pending |
+| Phone/FC link monitoring | Phone keepalive implemented; FC heartbeat decoder available but disabled pending UART verification |
+| ArduPilot MAVLink telemetry | Receive-only heartbeat, attitude, battery and position decoder implemented; disabled by default |
+| FC pilot-command adapter | Locked stub; exact board/UART/control-source/failsafe configuration pending |
 | End-to-end flight-control forwarding | Not implemented and intentionally disabled |
 | Single active browser pilot session | Implemented in WebSocket backend |
 | ArduPilot MANUAL_CONTROL host mapping tests | Implemented; CI passed |
 | Web GCS JavaScript syntax validation | Implemented in CI; latest workflow pending |
 | Loopback-only ArduPilot SITL MANUAL_CONTROL test | Harness added; SITL execution pending |
+| Python SITL harness syntax | Included in CI; current run pending |
 | Build and hardware validation | Latest firmware build pending; physical tests pending |
 
 ---
