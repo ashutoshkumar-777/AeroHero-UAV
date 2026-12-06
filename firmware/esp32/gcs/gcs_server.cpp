@@ -240,7 +240,7 @@ String GcsServer::buildTelemetryJson() const {
     sensorHealth["ultrasonic"] = latestSensorHealth.ultrasonicHealthy;
     sensorHealth["system"] = latestSensorHealth.systemHealthy;
 
-    document["message"] = "Telemetry link only; flight control locked pending FC selection";
+    document["message"] = "Telemetry link only; ArduPilot control locked pending board and MAVLink verification";
 
     String output;
     serializeJson(document, output);
