@@ -4,8 +4,8 @@
 #include <Arduino.h>
 #include <WebServer.h>
 #include <WebSocketsServer.h>
-#include "../configuration/sensor_data.h"
-#include "../diagnostics/sensor_diagnostics.h"
+#include "../common/configuration/sensor_data.h"
+#include "../common/diagnostics/sensor_diagnostics.h"
 #include "fc_interface.h"
 
 class GcsServer {
