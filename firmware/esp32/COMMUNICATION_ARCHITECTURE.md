@@ -60,7 +60,7 @@ The planned protocol should include a monotonically increasing sequence number f
 
 The ESP32 should use its own local receive time to determine how recently a valid message arrived. A phone timestamp may be useful for diagnostics, but must not be the sole freshness check because phone clocks can be inaccurate.
 
-The current implementation enforces one active browser pilot session, rejects duplicate/out-of-order sequence numbers, expires sessions after missed keepalives, and reports pilot-input freshness. The browser sends a session ping every 1 second; the ESP32 expires the session after 3.5 seconds without a ping. The 500 ms pilot-input freshness value is a UI diagnostic only and is not a flight failsafe. All pilot commands are still rejected because the FC adapter is locked. A future forwarding implementation must reject expired commands and must never continue forwarding an old joystick or throttle value as fresh pilot input.
+The current implementation enforces one active browser pilot session, rejects duplicate/out-of-order sequence numbers, expires sessions after missed keepalives, resets browser axes/throttle to neutral on disconnect or session loss, and reports pilot-input freshness. The browser sends a session ping every 1 second; the ESP32 expires the session after 3.5 seconds without a ping. The 500 ms pilot-input freshness value is a UI diagnostic only and is not a flight failsafe. All pilot commands are still rejected because the FC adapter is locked. A future forwarding implementation must reject expired commands and must never continue forwarding an old joystick or throttle value as fresh pilot input.
 
 The final timeout must be selected and validated for the actual control protocol, FC firmware, and test setup.
 
