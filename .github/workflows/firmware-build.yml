@@ -5,6 +5,7 @@ on:
     paths:
       - "platformio.ini"
       - "firmware/esp32/**"
+      - "testing/ardupilot_sitl/**"
       - ".github/workflows/firmware-build.yml"
   pull_request:
     paths:
