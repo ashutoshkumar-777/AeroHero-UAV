@@ -43,7 +43,7 @@ Flight-critical operations remain under the responsibility of a suitable dedicat
     └──────────┬───────────┘
                │
        Supported FC Interface
-          (To be selected)
+          (MAVLink over UART; board configuration pending)
                │
     ┌──────────▼───────────┐
     │   Flight Controller  │
@@ -98,7 +98,7 @@ Smartphone → ESP32 → Supported Flight Controller Interface → Flight Contro
 
 Flight Controller / External Sensors → ESP32 → Smartphone
 
-The actual flight-controller communication protocol and available data depend on the selected hardware and firmware.
+ArduPilot Copter is selected as flight firmware and MAVLink over UART is the planned FC interface. The exact board UART, pinout, baud rate and message configuration remain to be verified.
 
 ## 3. Subsystem Description
 
@@ -117,7 +117,7 @@ Responsibilities:
 - Support configured flight modes.
 - Execute configured failsafe behaviour.
 
-The selected flight controller must support a suitable and documented communication interface before smartphone-based control can be integrated.
+The selected flight controller must support the documented MAVLink interface and pilot-input messages before smartphone-based control can be enabled.
 
 ### 3.2 ESP32 Companion Subsystem
 
@@ -215,7 +215,7 @@ The GCS will not directly control individual motor outputs. Pilot inputs must pa
 | ESP32 → Smartphone | Telemetry and status | Wi-Fi / WebSocket |
 | MPU6050 → ESP32 | Sensor measurements | I2C |
 | Ultrasonic → ESP32 | Distance measurements | GPIO |
-| ESP32 ↔ Flight Controller | Commands and telemetry | To be selected |
+| ESP32 ↔ Flight Controller | MAVLink telemetry and future pilot-input messages | UART; receive-only decoder implemented but disabled |
 | Flight Controller → ESC | Motor-control signals | Supported FC output protocol |
 | ESC → Motors | Motor drive | Electrical power |
 
@@ -223,11 +223,11 @@ The GCS will not directly control individual motor outputs. Pilot inputs must pa
 
 - WebSocket will be used for continuous live communication where appropriate.
 - HTTP may be used for configuration and serving the web interface.
-- The flight-controller protocol must be selected only after confirming hardware and firmware compatibility.
+- MAVLink over UART is selected; exact hardware, serial-port settings and message acceptance must be verified before use.
 - Communication messages must have defined formats and validation rules.
 - The system must detect communication interruptions and handle them safely.
 
-No specific flight-controller protocol is considered finalized at this stage.
+MAVLink over UART is the selected integration protocol; physical port and parameter configuration remain pending.
 
 ## 5. Power Architecture
 
