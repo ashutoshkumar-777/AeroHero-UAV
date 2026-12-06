@@ -24,6 +24,8 @@ jobs:
           python-version: "3.x"
       - name: Install PlatformIO
         run: python -m pip install --upgrade platformio
+      - name: Run ArduPilot pilot-input unit tests
+        run: python -m unittest discover -s testing/ardupilot_sitl -p "test_*.py" -v
       - name: Compile ESP32 firmware
         run: pio run -e esp32dev
       - name: Build LittleFS web assets
