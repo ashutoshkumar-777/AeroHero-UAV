@@ -34,7 +34,7 @@ private:
     static void onWebSocketEvent(uint8_t clientId, WStype_t type, uint8_t *payload, size_t length);
     void handleWebSocketEvent(uint8_t clientId, WStype_t type, uint8_t *payload, size_t length);
     void handleMessage(uint8_t clientId, const uint8_t *payload, size_t length);
-    void sendJson(uint8_t clientId, const String &message);
+    void sendJson(uint8_t clientId, String message);
     void broadcastTelemetry();
     String buildTelemetryJson() const;
     void handleRoot();
