@@ -140,21 +140,46 @@ Its planned functions include:
 
 The ESP32 is not responsible for primary flight stabilization or direct motor control.
 
+
 ## 8. Ground Control Station Operation
 
-The Ground Control Station is designed to provide a monitoring interface through a phone or computer.
+The Ground Control Station (GCS) is a custom, mobile-friendly web application accessed through a smartphone browser.
 
-The expected data flow is:
+It provides two-way communication between the pilot and the drone through the ESP32 companion system.
 
-1. Sensors and flight controller generate measurements.
-2. The ESP32 receives supported external sensor data.
-3. Telemetry is transmitted through the selected communication interface.
-4. The Ground Control Station receives the data.
-5. The interface displays measurements and connection status.
+### 8.1 Pilot Command Flow
 
-Initial development will prioritize telemetry monitoring.
+1. The pilot operates the virtual joystick and throttle controls on the smartphone.
+2. The web application sends pilot-input requests to the ESP32 using Wi-Fi and WebSocket communication.
+3. The ESP32 validates incoming messages and checks communication conditions.
+4. Validated inputs are forwarded through the selected, compatible flight-controller interface.
+5. The flight controller processes the supported pilot inputs.
+6. The flight controller performs stabilization, motor mixing, and motor output generation.
+
+The ESP32 must never directly control individual motors or replace the flight controller.
+
+### 8.2 Telemetry Flow
+
+1. The flight controller generates available flight-status and telemetry data.
+2. The ESP32 receives supported data through the selected flight-controller interface.
+3. The ESP32 also collects supplementary measurements from external sensors.
+4. The ESP32 transmits the available telemetry to the smartphone through Wi-Fi and WebSocket.
+5. The GCS displays connection status, sensor readings, and other supported flight information.
+
+### 8.3 Communication and Safety
+
+- The flight-controller communication protocol will be selected after hardware and firmware compatibility checks.
+- Incoming commands must be validated before forwarding.
+- Arming and disarming requests must follow the flight controller's supported safety mechanisms.
+- Communication loss must trigger appropriate, independently configured flight-controller failsafe behaviour.
+- An emergency disarm request must be implemented and tested.
+- A smartphone Wi-Fi connection must not be treated as a guaranteed or proven flight-safety mechanism.
+
+The GCS is intended to provide both pilot-input functionality and telemetry monitoring. Its suitability for racing must be validated through testing and checked against event rules.
+
 
 ## 9. Complete Working Sequence
+
 
 ```text
 Power ON
@@ -163,22 +188,28 @@ Power ON
 System Initialization
    |
    v
-Sensor Initialization
-   |
-   v
 Flight Controller Self Checks
    |
    v
 Arming Safety Checks
    |
    v
-Pilot Input
+Pilot operates Smartphone GCS
+   |
+   v
+Wi-Fi / WebSocket Communication
+   |
+   v
+ESP32 Command Validation
+   |
+   v
+Supported Flight Controller Interface
    |
    v
 Flight Controller
    |
    v
-Stabilization Algorithm
+Stabilization and Control Algorithm
    |
    v
 Motor Output Signals
@@ -195,6 +226,11 @@ Propeller Thrust
    v
 Drone Movement
 ```
+
+Telemetry travels in the reverse direction from the flight controller and external sensors through the ESP32 to the smartphone GCS.
+
+The actual communication protocol between the ESP32 and flight controller will be finalized after hardware selection and compatibility verification.
+
 
 The ESP32 companion system separately collects supplementary sensor data and sends telemetry to the Ground Control Station.
 
