@@ -1,0 +1,206 @@
+#include "gcs_server.h"
+
+#include <ArduinoJson.h>
+#include <LittleFS.h>
+#include <WiFi.h>
+#include "gcs_config.h"
+
+GcsServer *GcsServer::activeInstance = nullptr;
+
+bool GcsServer::begin() {
+    activeInstance = this;
+
+    WiFi.mode(WIFI_AP);
+    accessPointReady = WiFi.softAP(GCS_AP_SSID, GCS_AP_PASSWORD);
+
+    filesystemReady = LittleFS.begin(false);
+
+    httpServer.on("/", HTTP_GET, [this]() { handleRoot(); });
+    httpServer.onNotFound([this]() { handleNotFound(); });
+    httpServer.begin();
+
+    websocketServer.begin();
+    websocketServer.onEvent(GcsServer::onWebSocketEvent);
+
+    flightController.begin();
+
+    return accessPointReady;
+}
+
+void GcsServer::loop() {
+    httpServer.handleClient();
+    websocketServer.loop();
+
+    const uint32_t now = millis();
+    phonePilotInputFresh =
+        lastValidPilotInputMs != 0 &&
+        (uint32_t)(now - lastValidPilotInputMs) <= GCS_PILOT_INPUT_FRESHNESS_MS;
+}
+
+void GcsServer::updateTelemetry(const SensorData &data, const SensorHealth &health) {
+    (void)data;
+    (void)health;
+    const uint32_t now = millis();
+    if ((uint32_t)(now - lastTelemetryBroadcast) >= GCS_TELEMETRY_INTERVAL_MS) {
+        lastTelemetryBroadcast = now;
+        broadcastTelemetry();
+    }
+}
+
+void GcsServer::onWebSocketEvent(
+    uint8_t clientId,
+    WStype_t type,
+    uint8_t *payload,
+    size_t length
+) {
+    if (activeInstance != nullptr) {
+        activeInstance->handleWebSocketEvent(clientId, type, payload, length);
+    }
+}
+
+void GcsServer::handleWebSocketEvent(
+    uint8_t clientId,
+    WStype_t type,
+    uint8_t *payload,
+    size_t length
+) {
+    switch (type) {
+        case WStype_CONNECTED:
+            sendJson(clientId, "{\"type\":\"hello\",\"control_enabled\":false,\"reason\":\"FC_NOT_CONFIGURED\"}");
+            break;
+
+        case WStype_TEXT:
+            handleMessage(clientId, payload, length);
+            break;
+
+        case WStype_DISCONNECTED:
+            // Never send a substitute heartbeat to the FC. No FC heartbeat
+            // implementation exists until the selected protocol is reviewed.
+            break;
+
+        default:
+            break;
+    }
+}
+
+void GcsServer::handleMessage(uint8_t clientId, const uint8_t *payload, size_t length) {
+    if (payload == nullptr || length == 0 || length > GCS_MAX_MESSAGE_LENGTH) {
+        sendJson(clientId, "{\"type\":\"error\",\"reason\":\"INVALID_MESSAGE_LENGTH\"}");
+        return;
+    }
+
+    StaticJsonDocument<256> document;
+    const DeserializationError error = deserializeJson(document, payload, length);
+    if (error) {
+        sendJson(clientId, "{\"type\":\"error\",\"reason\":\"INVALID_JSON\"}");
+        return;
+    }
+
+    const char *messageType = document["type"] | "";
+    if (strcmp(messageType, "ping") == 0) {
+        sendJson(clientId, "{\"type\":\"pong\"}");
+        return;
+    }
+
+    if (strcmp(messageType, "pilot_input") == 0) {
+        if (!document["seq"].is<uint32_t>() ||
+            !document["roll"].is<float>() ||
+            !document["pitch"].is<float>() ||
+            !document["yaw"].is<float>() ||
+            !document["throttle"].is<float>()) {
+            sendJson(clientId, "{\"type\":\"command_rejected\",\"reason\":\"MISSING_OR_INVALID_FIELDS\"}");
+            return;
+        }
+
+        PilotInput input;
+        input.sequence = document["seq"].as<uint32_t>();
+        input.roll = document["roll"].as<float>();
+        input.pitch = document["pitch"].as<float>();
+        input.yaw = document["yaw"].as<float>();
+        input.throttle = document["throttle"].as<float>();
+
+        const bool valuesInRange =
+            isfinite(input.roll) && isfinite(input.pitch) &&
+            isfinite(input.yaw) && isfinite(input.throttle) &&
+            input.roll >= -1.0f && input.roll <= 1.0f &&
+            input.pitch >= -1.0f && input.pitch <= 1.0f &&
+            input.yaw >= -1.0f && input.yaw <= 1.0f &&
+            input.throttle >= 0.0f && input.throttle <= 1.0f;
+
+        if (!valuesInRange) {
+            sendJson(clientId, "{\"type\":\"command_rejected\",\"reason\":\"VALUE_OUT_OF_RANGE\"}");
+            return;
+        }
+
+        if (havePilotSequence && (int32_t)(input.sequence - lastPilotSequence) <= 0) {
+            sendJson(clientId, "{\"type\":\"command_rejected\",\"reason\":\"DUPLICATE_OR_OLD_SEQUENCE\"}");
+            return;
+        }
+
+        havePilotSequence = true;
+        lastPilotSequence = input.sequence;
+        lastValidPilotInputMs = millis();
+        phonePilotInputFresh = true;
+
+        // Deliberately do not forward commands: FC model/protocol is not selected.
+        if (!flightController.isConfigured() || !flightController.forwardPilotInput(input)) {
+            sendJson(clientId, "{\"type\":\"command_rejected\",\"reason\":\"FC_NOT_CONFIGURED_CONTROL_LOCKED\"}");
+            return;
+        }
+
+        sendJson(clientId, "{\"type\":\"command_status\",\"status\":\"forwarded\"}");
+        return;
+    }
+
+    if (strcmp(messageType, "arm") == 0 || strcmp(messageType, "disarm") == 0) {
+        // Neither command is sent until a documented FC-specific adapter exists.
+        sendJson(clientId, "{\"type\":\"command_rejected\",\"reason\":\"FC_NOT_CONFIGURED_CONTROL_LOCKED\"}");
+        return;
+    }
+
+    sendJson(clientId, "{\"type\":\"error\",\"reason\":\"UNKNOWN_MESSAGE_TYPE\"}");
+}
+
+void GcsServer::sendJson(uint8_t clientId, const String &message) {
+    websocketServer.sendTXT(clientId, message);
+}
+
+void GcsServer::broadcastTelemetry() {
+    websocketServer.broadcastTXT(buildTelemetryJson());
+}
+
+String GcsServer::buildTelemetryJson() const {
+    StaticJsonDocument<512> document;
+    document["type"] = "telemetry";
+    document["uptime_ms"] = millis();
+    document["wifi_clients"] = WiFi.softAPgetStationNum();
+    document["phone_input_fresh"] = phonePilotInputFresh;
+    document["fc_connected"] = flightController.isConfigured();
+    document["control_enabled"] = false;
+    document["control_status"] = flightController.status();
+    document["message"] = "Telemetry link only; flight control locked pending FC selection";
+
+    String output;
+    serializeJson(document, output);
+    return output;
+}
+
+void GcsServer::handleRoot() {
+    if (!filesystemReady) {
+        httpServer.send(503, "text/plain", "Web interface filesystem is not available. Upload the LittleFS web assets.");
+        return;
+    }
+
+    File file = LittleFS.open("/index.html", "r");
+    if (!file) {
+        httpServer.send(404, "text/plain", "GCS interface file not found. Upload the LittleFS web assets.");
+        return;
+    }
+
+    httpServer.streamFile(file, "text/html");
+    file.close();
+}
+
+void GcsServer::handleNotFound() {
+    httpServer.send(404, "text/plain", "Not found");
+}
