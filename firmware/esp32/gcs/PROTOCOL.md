@@ -74,7 +74,7 @@ No arming or disarming action is performed.
 The ESP32 broadcasts a telemetry JSON object periodically while the WebSocket connection is active. The current payload includes:
 
 - ESP32 uptime and number of connected Wi-Fi clients.
-- Whether a recent pilot-input test message was received.
+- Whether a valid-shaped pilot-input test message arrived recently. This is a UI diagnostic only; it is not an FC heartbeat or failsafe indicator.
 - FC configuration/connection placeholder state and control-lock status.
 - External MPU6050 accelerometer, gyroscope, temperature, and validity.
 - External ultrasonic distance and validity.
