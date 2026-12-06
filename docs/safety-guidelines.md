@@ -291,3 +291,20 @@ No experiment, feature, or performance improvement should take priority over the
 **Project:** AeroHero-UAV  
 **Document:** Safety Guidelines  
 **Version:** 2.0
+
+
+## 12. ArduPilot-specific GCS failsafe requirements
+
+ArduPilot Copter is the selected flight firmware. When the smartphone GCS is the pilot-control source, the GCS failsafe must be configured and tested for the exact Copter firmware and vehicle setup.
+
+- Review the official ArduPilot Copter GCS failsafe documentation before configuring the aircraft.
+- Review `FS_GCS_ENABLE`, `FS_GCS_TIMEOUT`, and `FS_OPTIONS` in the exact firmware version's parameter documentation. Do not copy generic parameter values without evaluating the airframe, flight modes, GPS availability, test area, and intended loss-of-link behavior.
+- The ESP32 must not continue transmitting a healthy MAVLink GCS heartbeat after the phone pilot link is lost. Otherwise, the autopilot may not recognize loss of the actual pilot-control link.
+- Stop forwarding stale joystick/throttle inputs, require a fresh control session after reconnection, and never auto-arm or replay the previous command.
+- Verify the chosen failsafe action in ArduPilot SITL first, then repeat communication-loss tests with propellers removed.
+- Keep all other applicable ArduPilot failsafes and pre-arm checks enabled unless a documented engineering review establishes otherwise. Do not bypass arming checks just to make GCS-only operation work.
+- GCS-only operation is supported by ArduPilot Copter documentation, but ArduPilot generally recommends an RC system as the primary control method. Our arranged RC equipment is for baseline tests and early backup evaluation; the custom phone GCS remains the project's intended primary interface.
+
+Official references:
+- https://ardupilot.org/copter/docs/common-gcs-only-operation.html
+- https://ardupilot.org/copter/docs/parameters.html
