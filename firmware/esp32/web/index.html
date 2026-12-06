@@ -97,20 +97,29 @@
   let socket, reconnectTimer, sequence = 0, roll = 0, pitch = 0, yaw = 0, dragging = false, pilotSessionGranted = false;
   const throttle = $('throttle'), yawControl = $('yaw'), pad = $('pad'), knob = $('knob');
 
+  function resetControls() {
+    dragging = false; roll = 0; pitch = 0; yaw = 0;
+    throttle.value = '0'; yawControl.value = '0';
+    $('throttleValue').textContent = '0'; $('yawValue').textContent = '0';
+    knob.style.left = '50%'; knob.style.top = '50%';
+  }
+
   function connect() {
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
     socket = new WebSocket(scheme + '://' + location.hostname + ':81/');
     socket.onopen = () => { pilotSessionGranted = false; connection.textContent = 'ESP32 CONNECTED'; connection.classList.add('online'); $('espLink').textContent = 'CONNECTED · WAITING FOR SESSION'; };
-    socket.onclose = () => { pilotSessionGranted = false; connection.textContent = 'DISCONNECTED'; connection.classList.remove('online'); $('espLink').textContent = 'DISCONNECTED'; $('inputState').textContent = 'NO LINK'; reconnectTimer = setTimeout(connect, 1500); };
+    socket.onclose = () => { pilotSessionGranted = false; resetControls(); connection.textContent = 'DISCONNECTED'; connection.classList.remove('online'); $('espLink').textContent = 'DISCONNECTED'; $('inputState').textContent = 'NO LINK'; reconnectTimer = setTimeout(connect, 1500); };
     socket.onerror = () => socket.close();
     socket.onmessage = event => {
       let data; try { data = JSON.parse(event.data); } catch (_) { return; }
       if (data.type === 'hello') {
         pilotSessionGranted = data.pilot_session === true;
+        resetControls();
         connection.textContent = pilotSessionGranted ? 'GCS SESSION ACTIVE' : 'GCS SESSION LOCKED';
         $('message').textContent = data.reason || 'GCS session connected.';
       } else if (data.type === 'error') {
         pilotSessionGranted = false;
+        resetControls();
         connection.textContent = 'GCS SESSION BUSY / EXPIRED';
         connection.classList.remove('online');
         $('message').textContent = 'GCS session error: ' + data.reason;
