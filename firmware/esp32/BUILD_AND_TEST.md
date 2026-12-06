@@ -4,7 +4,7 @@
 
 The ESP32 firmware combines external sensor acquisition with the initial smartphone Web GCS backend.
 
-The Web GCS currently provides a phone-hosted dashboard, WebSocket communication, telemetry display, and command-validation tests. Flight-control commands are deliberately rejected until a compatible FC and supported control protocol are selected and verified.
+The Web GCS currently provides a phone-hosted dashboard, WebSocket communication, telemetry display, command-validation tests, and exclusive pilot-session ownership. ArduPilot Copter is selected, but the FC adapter remains locked pending board/UART/failsafe verification. Flight-control commands are deliberately rejected until a compatible FC and supported control protocol are selected and verified.
 
 ## 2. Development Environment
 
@@ -100,6 +100,18 @@ With propellers removed and no flight-control adapter enabled:
 - Do not use the ESP32 as a flight controller.
 - Do not enable flight-control forwarding until FC protocol and failsafe behavior are validated.
 
-## 10. Current Verification Status
+## 10. ArduPilot Mapping Unit Tests
+
+The host-side ArduPilot `MANUAL_CONTROL` axis mapping reference and automated tests are in `testing/ardupilot_sitl/`.
+
+Run:
+
+```bash
+python -m unittest discover -s testing/ardupilot_sitl -p "test_*.py" -v
+```
+
+These tests verify input bounds, axis mapping and sequence wrap logic only. They do not connect to ArduPilot SITL or prove real control acceptance.
+
+## 11. Current Verification Status
 
 The source code and initial integration are committed. Compilation, filesystem upload, phone connection, sensor operation, and hardware behavior still require execution and recording. Do not mark these tests as passed until they have actually been performed.
