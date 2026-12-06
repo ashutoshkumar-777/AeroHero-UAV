@@ -29,7 +29,12 @@ def read_parameter(master, name, timeout=2.0):
         master.target_system, master.target_component, name.encode("ascii"), -1
     )
     message = master.recv_match(type="PARAM_VALUE", blocking=True, timeout=timeout)
-    if message is None or message.param_id.rstrip("\x00") != name:
+    if message is None:
+        return None
+    param_id = message.param_id
+    if isinstance(param_id, bytes):
+        param_id = param_id.decode("ascii", errors="ignore")
+    if str(param_id).rstrip("\x00") != name:
         return None
     return message.param_value
 
