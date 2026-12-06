@@ -11,5 +11,7 @@
 #define GCS_MAX_MESSAGE_LENGTH 256
 // UI diagnostic only; this is NOT an FC failsafe timeout.
 #define GCS_PILOT_INPUT_FRESHNESS_MS 500UL
+#define GCS_PHONE_HEARTBEAT_INTERVAL_MS 1000UL
+#define GCS_PHONE_SESSION_TIMEOUT_MS 3500UL
 
 #endif
