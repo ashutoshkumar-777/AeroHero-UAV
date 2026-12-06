@@ -98,7 +98,13 @@ The relative thrust between the front and rear sides changes to create pitch.
 
 The relative reaction torque of the clockwise and counterclockwise motor groups changes to create yaw.
 
-## 7. Propeller Selection Criteria
+## 7. Provisional 5-inch Racing Baseline
+
+The current proposed baseline is a 5-inch X-frame quadcopter using 5-inch tri-blade propellers, 2207/2306-class motors intended for a 6S battery, and a 3S–6S-compatible 4-in-1 ESC rated at 45 A or higher after motor-current verification. The TBS Source One V5.1 frame and Holybro Kakute H7 V1.5 are the current frame/FC candidates.
+
+This is not a final propulsion selection. Motor KV, propeller pitch, ESC rating, battery capacity and current limits must be finalized from the actual all-up weight, motor thrust tables, ESC specifications and measured bench results. The proposed 5-inch baseline is pending user confirmation.
+
+## 8. Propeller Selection Criteria
 
 The following parameters must be considered:
 
@@ -113,7 +119,7 @@ The following parameters must be considered:
 
 The final propeller selection must be based on motor specifications, battery voltage, ESC ratings, and manufacturer thrust data.
 
-## 8. Mechanical Installation Requirements
+## 9. Mechanical Installation Requirements
 
 - Mount motors securely.
 - Use suitable motor mounting screws.
@@ -123,7 +129,7 @@ The final propeller selection must be based on motor specifications, battery vol
 - Ensure no wires can contact rotating propellers.
 - Inspect all mounting points before testing.
 
-## 9. Motor and Propeller Verification
+## 10. Motor and Propeller Verification
 
 Before flight testing:
 
@@ -136,7 +142,7 @@ Before flight testing:
 
 Never use a generic motor-numbering diagram as a substitute for the selected firmware's actual motor layout.
 
-## 10. Configuration Record
+## 11. Configuration Record
 
 | Parameter | Selected Configuration |
 |---|---|
@@ -144,13 +150,13 @@ Never use a generic motor-numbering diagram as a substitute for the selected fir
 | Number of Motors | 4 |
 | Motor Type | Brushless DC |
 | Propeller Type | CW and CCW |
-| Frame Size | Pending |
-| Propeller Size | Pending |
-| Motor KV | Pending |
+| Frame Size | 5-inch (proposed; pending confirmation) |
+| Propeller Size | 5-inch tri-blade (proposed; pitch pending) |
+| Motor KV | Pending thrust/weight and 6S motor selection |
 | Motor Numbering | Pending |
 | Rotation Assignment | Pending |
 
-## 11. Future Improvements
+## 12. Future Improvements
 
 Potential mechanical improvements include:
 
@@ -161,11 +167,11 @@ Potential mechanical improvements include:
 - Propeller performance comparison
 - Frame durability testing
 
-## 12. Conclusion
+## 13. Conclusion
 
 Correct motor positioning, propeller orientation, and mechanical installation are essential for safe and stable quadcopter operation.
 
-The final configuration will be documented after the frame, motors, and flight controller have been selected.
+The final configuration will be documented after the proposed 5-inch frame is confirmed and the motors, ESC, battery and flight controller are finalized.
 
 ---
 
