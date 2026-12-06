@@ -42,7 +42,7 @@
       <div class="sub">ESP32 companion link · local Wi-Fi access point</div>
       <div class="stats" style="margin-top:13px">
         <div class="stat"><span>ESP32 LINK</span><b id="espLink" class="state">WAITING</b></div>
-        <div class="stat"><span>FLIGHT CONTROLLER</span><b id="fcLink" class="control-lock">NOT CONFIGURED</b></div>
+        <div class="stat"><span>FLIGHT CONTROLLER</span><b id="fcLink" class="control-lock">BOARD / LINK PENDING</b></div>
         <div class="stat"><span>PHONE INPUT</span><b id="inputState">NO DATA</b></div>
         <div class="stat"><span>CONNECTED CLIENTS</span><b id="clients">—</b></div>
       </div>
@@ -108,11 +108,12 @@
       } else if (data.type === 'error') {
         pilotSessionGranted = false;
         connection.textContent = 'GCS SESSION BUSY / EXPIRED';
+        connection.classList.remove('online');
         $('message').textContent = 'GCS session error: ' + data.reason;
         if (data.reason === 'PILOT_SESSION_EXPIRED') socket.close();
       } else if (data.type === 'telemetry') {
-        $('fcLink').textContent = data.fc_connected ? 'CONNECTED' : 'NOT CONFIGURED';
-        $('fcLink').className = data.fc_connected ? '' : 'control-lock';
+        $('fcLink').textContent = data.fc_interface_configured ? 'INTERFACE CONFIGURED' : 'BOARD / LINK PENDING';
+        $('fcLink').className = data.fc_interface_configured ? '' : 'control-lock';
         $('clients').textContent = data.wifi_clients ?? '—';
         $('uptime').textContent = Math.floor((data.uptime_ms || 0) / 1000) + ' s';
         $('inputState').textContent = data.phone_input_received_recently ? 'PHONE INPUT RECEIVED' : 'NO RECENT INPUT';
