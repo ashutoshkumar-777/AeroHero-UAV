@@ -71,13 +71,14 @@ The following boards are documented by ArduPilot and are candidates for this pro
 
 | Candidate | Why it is relevant | Points to verify |
 |---|---|---|
-| Holybro Kakute H7 V2 | Compact H7-based controller; ArduPilot Copter documentation lists 8 motor/servo PWM outputs, 6 UARTs, battery voltage/current inputs and a 2S–8S input range | Exact hardware revision, board availability, ESC connector/pinout, current-sensor wiring, vibration isolation, GPS/compass needs |
+| Holybro Kakute H7 V1.5 | Current Kakute H7 variant; STM32H743, ICM-42688-P, SPA06 barometer, 8 motor outputs + LED, 6 UARTs (UART2 used internally for Bluetooth), 3S–8S input and 30.5 × 30.5 mm mounting | Confirm ArduPilot `KakuteH7` target/version, exact UART1 pinout/baud, frame mounting, ESC connector, current-sensor wiring and external compass needs |
 | Holybro Pixhawk 6C Mini | H7 Pixhawk-class controller with redundant IMUs and a smaller form factor than standard 6C | Dimensions/weight, fewer ports than standard 6C, connector and ESC integration, mounting and vibration isolation |
 
-The Kakute H7 V2 is the preferred compact-racing candidate for further evaluation. Pixhawk 6C Mini remains the more conventional Pixhawk-class alternative. The final choice must be made against the actual frame, ESC, battery, GPS/compass and mounting plan.
+The Kakute H7 V1.5 is the preferred compact-racing candidate for further evaluation. The older V2 revision appears out of stock in the Indian listings checked; V1.5 is the current manufacturer variant and is listed with an ArduPilot `KakuteH7` target. Pixhawk 6C Mini remains the more conventional Pixhawk-class alternative. The final choice must be made against the actual frame, ESC, battery, GPS/compass and mounting plan.
 
 Official board references:
-- https://ardupilot.org/copter/docs/common-holybro-kakuteh7-v2.html
+- https://ardupilot.org/copter/docs/common-holybro-kakuteh7.html
+- https://holybro.com/collections/fpv-electronics/products/kakute-h7
 - https://ardupilot.org/copter/docs/common-holybro-pixhawk6C.html
 - https://ardupilot.org/plane/docs/common-autopilots.html
 
