@@ -81,7 +81,7 @@ The ESP32 broadcasts a telemetry JSON object periodically while the WebSocket co
 
 - ESP32 uptime and number of connected Wi-Fi clients.
 - Whether a valid-shaped pilot-input test message arrived within the 500 ms UI freshness window. This is a UI diagnostic only; it is not an FC heartbeat or failsafe indicator. Phone-session liveness is tracked separately through browser pings.
-- FC configuration/connection placeholder state and control-lock status.
+- FC interface-configuration placeholder state and control-lock status. This field is not a live heartbeat or connection indicator.
 - External MPU6050 accelerometer, gyroscope, temperature, and validity.
 - External ultrasonic distance and validity.
 - Sensor-health flags and last sensor-update time.
