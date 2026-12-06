@@ -186,7 +186,9 @@ A connected web page, successful serial transmission, or received heartbeat alon
 | Sensor telemetry serialization | Initial implementation committed; hardware test pending |
 | Phone/FC link monitoring | Partial; no FC link exists until adapter selection |
 | FC protocol adapter | Locked stub; ArduPilot selected, exact board/UART configuration pending |
-| End-to-end flight-control forwarding | Not implemented and intentionally disabled |\n| Single active browser pilot session | Implemented in WebSocket backend |\n| ArduPilot MANUAL_CONTROL host mapping tests | Implemented; CI test pending |
+| End-to-end flight-control forwarding | Not implemented and intentionally disabled |
+| Single active browser pilot session | Implemented in WebSocket backend |
+| ArduPilot MANUAL_CONTROL host mapping tests | Implemented; CI test pending |
 | Build and hardware validation | CI build running; physical tests pending |
 
 ---
