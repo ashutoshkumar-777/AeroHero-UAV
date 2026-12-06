@@ -27,7 +27,8 @@
 | Browser keepalive and ESP32 session expiry | Implemented; hardware test pending |
 | Pilot input bounds and sequence checks | Implemented |
 | ArduPilot MANUAL_CONTROL host-side mapping reference | Implemented |
-| Host-side pilot-input unit tests | Implemented |\n| Loopback-only ArduPilot SITL MANUAL_CONTROL harness | Added; execution pending |
+| Host-side pilot-input unit tests | Implemented |
+| Loopback-only ArduPilot SITL MANUAL_CONTROL harness | Added; execution pending |
 | Web GCS JavaScript syntax check in CI | Added; current workflow pending |
 | ESP32 MAVLink UART transport | Not implemented |
 | MAVLink FC telemetry decoder | Not implemented |
