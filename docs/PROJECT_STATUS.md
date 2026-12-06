@@ -27,9 +27,9 @@
 | Browser keepalive and ESP32 session expiry | Implemented; hardware test pending |
 | Pilot input bounds and sequence checks | Implemented |
 | ArduPilot MANUAL_CONTROL host-side mapping reference | Implemented |
-| Host-side pilot-input unit tests | Implemented |
-| Loopback-only ArduPilot SITL MANUAL_CONTROL harness | Added; execution pending |
-| Web GCS JavaScript syntax check in CI | Added; current workflow pending |
+| Host-side pilot-input unit tests | Passed in CI at commit `3f73b1d` |
+| Loopback-only ArduPilot SITL MANUAL_CONTROL harness | Syntax passed in CI; execution against SITL pending |
+| Web GCS JavaScript syntax check in CI | Passed at commit `3f73b1d`; latest UI reset changes pending rerun |
 | ESP32 receive-only MAVLink UART telemetry transport | Implemented behind a default-disabled compile-time gate; pins pending |
 | MAVLink heartbeat, attitude, battery and position decoder | Implemented; hardware verification pending |
 | Flight-controller command forwarding | Deliberately locked |
@@ -54,7 +54,7 @@ Holybro Kakute H7 V2 is the first compact-racing candidate to evaluate. ArduPilo
 
 ## Verification status
 
-GitHub Actions passed Web GCS JavaScript syntax validation, Python test/SITL-script syntax checks, host-side mapping unit tests, ESP32 firmware compilation and LittleFS build at commit `3f73b1d81bb0a6053daa12a53dd6aa7862a09001`, including the receive-only MAVLink parser and telemetry JSON path. Subsequent telemetry freshness, UI reset and documentation changes are newer and must pass the latest GitHub Actions run before being considered verified.
+GitHub Actions run [47645762233](https://github.com/ashutoshkumar-777/AeroHero-UAV/actions/runs/47645762233) passed Web GCS JavaScript syntax validation, Python test/SITL-script syntax checks, host-side mapping unit tests, ESP32 firmware compilation and LittleFS build at commit `3f73b1d81bb0a6053daa12a53dd6aa7862a09001`, including the receive-only MAVLink parser and telemetry JSON path. Subsequent telemetry-freshness and UI reset changes are newer and must pass the latest GitHub Actions run before being considered verified.
 
 ## Remaining engineering work
 
