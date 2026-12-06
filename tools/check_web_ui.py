@@ -18,7 +18,7 @@ def main():
         print("ERROR: Node.js is required for Web GCS syntax validation.", file=sys.stderr)
         return 2
     source = HTML.read_text(encoding="utf-8")
-    scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", source, flags=re.I | re.S)
+    scripts = re.findall(r"<script[^>]*>(.*?)</script[ \t]*>", source, flags=re.I | re.S)
     if len(scripts) != 1:
         print(f"ERROR: Expected exactly one inline script, found {len(scripts)}.", file=sys.stderr)
         return 2
