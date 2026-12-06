@@ -212,8 +212,9 @@ void GcsServer::broadcastTelemetry() {
 
 String GcsServer::buildTelemetryJson() const {
     JsonDocument document;
+    const uint32_t telemetryNow = millis();
     document["type"] = "telemetry";
-    document["uptime_ms"] = millis();
+    document["uptime_ms"] = telemetryNow;
     document["wifi_clients"] = WiFi.softAPgetStationNum();
     document["phone_session_active"] = pilotSessionActive;
     document["phone_input_received_recently"] = phonePilotInputFresh;
@@ -231,25 +232,31 @@ String GcsServer::buildTelemetryJson() const {
     fcHeartbeat["system_status"] = fcData.systemStatus;
     fcHeartbeat["custom_mode"] = fcData.customMode;
     if (fcData.heartbeatValid) {
-        fcHeartbeat["age_ms"] = static_cast<uint32_t>(millis() - fcData.heartbeatReceivedMs);
+        fcHeartbeat["age_ms"] = static_cast<uint32_t>(telemetryNow - fcData.heartbeatReceivedMs);
     } else {
         fcHeartbeat["age_ms"] = nullptr;
     }
 
     JsonObject fcAttitude = document["fc_attitude"].to<JsonObject>();
-    fcAttitude["valid"] = fcData.attitudeValid;
+    const uint32_t attitudeAgeMs = static_cast<uint32_t>(telemetryNow - fcData.attitudeReceivedMs);
+    fcAttitude["valid"] = fcData.attitudeValid && attitudeAgeMs <= GCS_FC_ATTITUDE_STALE_MS;
+    fcAttitude["age_ms"] = fcData.attitudeValid ? attitudeAgeMs : 0;
     fcAttitude["roll_rad"] = fcData.rollRad;
     fcAttitude["pitch_rad"] = fcData.pitchRad;
     fcAttitude["yaw_rad"] = fcData.yawRad;
 
     JsonObject fcBattery = document["fc_battery"].to<JsonObject>();
-    fcBattery["valid"] = fcData.batteryValid;
+    const uint32_t batteryAgeMs = static_cast<uint32_t>(telemetryNow - fcData.batteryReceivedMs);
+    fcBattery["valid"] = fcData.batteryValid && batteryAgeMs <= GCS_FC_BATTERY_STALE_MS;
+    fcBattery["age_ms"] = fcData.batteryValid ? batteryAgeMs : 0;
     fcBattery["voltage_v"] = fcData.batteryVoltageV;
     fcBattery["current_a"] = fcData.batteryCurrentA;
     fcBattery["remaining_percent"] = fcData.batteryRemainingPercent;
 
     JsonObject fcPosition = document["fc_position"].to<JsonObject>();
-    fcPosition["valid"] = fcData.positionValid;
+    const uint32_t positionAgeMs = static_cast<uint32_t>(telemetryNow - fcData.positionReceivedMs);
+    fcPosition["valid"] = fcData.positionValid && positionAgeMs <= GCS_FC_POSITION_STALE_MS;
+    fcPosition["age_ms"] = fcData.positionValid ? positionAgeMs : 0;
     fcPosition["latitude_deg"] = fcData.latitudeDeg;
     fcPosition["longitude_deg"] = fcData.longitudeDeg;
     fcPosition["relative_altitude_m"] = fcData.relativeAltitudeM;
