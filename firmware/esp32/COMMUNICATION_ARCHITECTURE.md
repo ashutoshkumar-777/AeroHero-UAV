@@ -83,7 +83,7 @@ The implementation should expose these states clearly to the Web GCS. A single g
 
 A phone link can fail because of Wi-Fi interference, browser suspension, phone shutdown, or loss of network connectivity. The current Web GCS sends a ping every 1 second; the ESP32 expires the pilot session after 3.5 seconds without a ping.
 
-When the phone session closes or its keepalive expires, the ESP32 must:
+When the phone session closes, its keepalive expires, or the 20 Hz pilot-input stream becomes stale, the ESP32 must:
 
 - Mark the GCS pilot link unavailable.
 - Stop forwarding stale pilot commands.
