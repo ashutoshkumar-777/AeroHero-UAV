@@ -64,6 +64,8 @@
       <div class="throttle-value"><span id="throttleValue">0</span><small class="sub"> %</small></div>
       <input id="throttle" class="slider" type="range" min="0" max="100" value="0">
       <div class="axis"><span>MIN</span><span>MAX</span></div>
+      <div style="margin-top:12px"><div class="axis"><span>YAW</span><strong id="yawValue">0</strong></div>
+      <input id="yaw" class="slider" type="range" min="-100" max="100" value="0"></div>
       <div class="control-row">
         <button id="arm" disabled>ARM · LOCKED</button>
         <button id="disarm" disabled>DISARM · FC NEEDED</button>
@@ -88,8 +90,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const connection = $('connection');
-  let socket, reconnectTimer, sequence = 0, roll = 0, pitch = 0, dragging = false;
-  const throttle = $('throttle'), pad = $('pad'), knob = $('knob');
+  let socket, reconnectTimer, sequence = 0, roll = 0, pitch = 0, yaw = 0, dragging = false;
+  const throttle = $('throttle'), yawControl = $('yaw'), pad = $('pad'), knob = $('knob');
 
   function connect() {
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -105,6 +107,10 @@
         $('clients').textContent = data.wifi_clients ?? '—';
         $('uptime').textContent = Math.floor((data.uptime_ms || 0) / 1000) + ' s';
         $('inputState').textContent = data.phone_input_fresh ? 'RECENT INPUT' : 'NO FRESH INPUT';
+        const imu = data.mpu6050;
+        $('imu').textContent = imu?.valid ? 'VALID · ' + Number(imu.ax).toFixed(1) + ', ' + Number(imu.ay).toFixed(1) + ', ' + Number(imu.az).toFixed(1) : 'INVALID / NO DATA';
+        const sonar = data.ultrasonic;
+        $('distance').textContent = sonar?.valid ? Number(sonar.distance_cm).toFixed(1) + ' cm' : 'NO ECHO';
         $('message').textContent = data.message || 'Telemetry received.';
       } else if (data.type === 'command_rejected') {
         $('message').textContent = 'Backend rejected control request: ' + data.reason;
@@ -114,7 +120,7 @@
 
   function sendInput() {
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
-    socket.send(JSON.stringify({type:'pilot_input', seq:++sequence, roll, pitch, yaw:0, throttle:Number(throttle.value)/100}));
+    socket.send(JSON.stringify({type:'pilot_input', seq:++sequence, roll, pitch, yaw, throttle:Number(throttle.value)/100}));
   }
 
   function movePad(event) {
@@ -131,6 +137,7 @@
   function releasePad() { dragging = false; roll = 0; pitch = 0; knob.style.left = '50%'; knob.style.top = '50%'; sendInput(); }
   pad.addEventListener('pointerup', releasePad); pad.addEventListener('pointercancel', releasePad);
   throttle.addEventListener('input', () => { $('throttleValue').textContent = throttle.value; sendInput(); });
+  yawControl.addEventListener('input', () => { yaw = Number(yawControl.value) / 100; $('yawValue').textContent = yawControl.value; sendInput(); });
   $('arm').addEventListener('click', () => socket?.send(JSON.stringify({type:'arm'})));
   $('disarm').addEventListener('click', () => socket?.send(JSON.stringify({type:'disarm'})));
   connect();
