@@ -139,7 +139,7 @@ Possible future connections:
 - Buzzer
 - Telemetry peripherals
 
-The ESP32 UART RX/TX GPIO numbers are intentionally not assigned yet. Finalize them only after identifying the exact ESP32 DevKit variant and the selected FC UART port. For a full-duplex link, FC TX connects to ESP32 RX and ESP32 TX connects to FC RX, with a verified common ground. Confirm both sides' logic levels before connecting. Do not enable `AEROHERO_ENABLE_FC_MAVLINK_TELEMETRY` until the board pinout, baud rate, UART protocol setting and wiring are confirmed.
+The ESP32 UART RX/TX GPIO numbers are intentionally not assigned yet. If the Holybro Kakute H7 V1.5 is selected, UART1 / ArduPilot SERIAL1 (Telem1) is the first FC port to evaluate for MAVLink. Confirm the exact board-revision connector pinout and `SERIAL1_PROTOCOL` / `SERIAL1_BAUD` settings from the ArduPilot documentation before wiring. Finalize ESP32 pins only after identifying the exact ESP32 DevKit variant and the selected FC UART port. For a full-duplex link, FC TX connects to ESP32 RX and ESP32 TX connects to FC RX, with a verified common ground. Confirm both sides' logic levels before connecting. Do not enable `AEROHERO_ENABLE_FC_MAVLINK_TELEMETRY` until the board pinout, baud rate, UART protocol setting and wiring are confirmed.
 
 All future connections must be checked for GPIO conflicts and electrical compatibility.
 
