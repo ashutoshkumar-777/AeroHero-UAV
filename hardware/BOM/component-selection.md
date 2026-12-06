@@ -211,7 +211,7 @@ The final protocol and hardware compatibility must be verified before implementa
 | Item | Current Decision | Status |
 |---|---|---|
 | Flight firmware | ArduPilot Copter | Selected |
-| Flight controller board | Holybro Kakute H7 V2 (preferred compact candidate); Pixhawk 6C Mini alternative | Final board selection pending |
+| Flight controller board | Holybro Kakute H7 V2 | Selected design target; verify exact purchased revision |
 | Smartphone Web GCS | Primary project control interface | Planned |
 | ESP32 communication | MAVLink over UART | Planned; exact UART configuration pending |
 | Arranged RC transmitter and receiver | Initial testing and backup | To be arranged |
