@@ -180,17 +180,18 @@ A connected web page, successful serial transmission, or received heartbeat alon
 | Item | Status |
 |---|---|
 | Sensor acquisition and diagnostics | Source modules present; full build/hardware verification pending |
-| Web GCS server | Not implemented |
-| Phone message schema and parser | Not implemented |
-| Command validation and freshness monitor | Not implemented |
-| Separate GCS/FC link-state monitor | Not implemented |
-| FC protocol adapter | Pending FC and firmware selection |
-| Telemetry bridge | Not implemented |
-| End-to-end control validation | Pending |
+| Wi-Fi access point and HTTP GCS hosting | Initial implementation committed; hardware test pending |
+| Mobile Web GCS frontend | Initial UI committed; phone-browser test pending |
+| WebSocket message parser and range/sequence checks | Initial implementation committed; test coverage pending |
+| Sensor telemetry serialization | Initial implementation committed; hardware test pending |
+| Phone/FC link monitoring | Partial; no FC link exists until adapter selection |
+| FC protocol adapter | Locked stub; pending FC and firmware selection |
+| End-to-end flight-control forwarding | Not implemented and intentionally disabled |
+| Build and hardware validation | CI build running; physical tests pending |
 
 ---
 
 **Project:** AeroHero-UAV  
 **Document:** ESP32 Firmware Communication Architecture  
 **Version:** 1.0  
-**Status:** Design specification; implementation and validation pending
+**Status:** Design specification with initial Web GCS implementation; FC integration and hardware validation pending
