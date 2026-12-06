@@ -39,7 +39,7 @@
 
 ## Flight-controller candidate evaluation
 
-Holybro Kakute H7 V2 is the first compact-racing candidate to evaluate. ArduPilot documents its STM32H743 processor, BMI270 IMU, BMP280 barometer, 2S–8S input, eight motor-capable PWM outputs and six UARTs. Pixhawk 6C Mini is the alternative if Pixhawk-class redundancy and vibration isolation are prioritized over compactness.
+Holybro Kakute H7 V1.5 is the preferred compact-racing candidate to evaluate. Holybro lists an STM32H743, ICM-42688-P IMU, SPA06 barometer, eight motor outputs plus LED, six UARTs (UART2 used internally for Bluetooth), 3S–8S input and a 30.5 × 30.5 mm mounting pattern. Holybro lists the ArduPilot KakuteH7 target. Pixhawk 6C Mini is the alternative if Pixhawk-class redundancy and vibration isolation are prioritized over compactness.
 
 **Neither board is marked as finally selected or purchased.** The X-frame wheelbase, mounting pattern, ESC, battery, and actual board availability must be confirmed before final selection.
 
