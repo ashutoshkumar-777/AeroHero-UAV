@@ -28,6 +28,14 @@ class PilotInputTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_pilot_input(0, 0, 0, -0.1)
 
+    def test_rejects_infinity(self):
+        with self.assertRaises(ValueError):
+            validate_pilot_input(float("inf"), 0, 0, 0)
+
+    def test_rejects_boolean_values(self):
+        with self.assertRaises(ValueError):
+            validate_pilot_input(True, 0, 0, 0)
+
     def test_sequence_wrap(self):
         self.assertTrue(is_newer_sequence(0, 0xFFFFFFFF))
         self.assertFalse(is_newer_sequence(7, 7))
