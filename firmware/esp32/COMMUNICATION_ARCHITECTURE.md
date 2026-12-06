@@ -4,7 +4,7 @@
 
 This document defines the planned software boundary between the smartphone Web Ground Control Station (Web GCS), the ESP32 companion controller, and the dedicated flight controller (FC).
 
-It is a design specification, not evidence of an implemented or flight-tested control system. The FC model, firmware version, supported protocol, command rates, timeouts, and failsafe actions remain to be selected and verified.
+It is a design specification, not evidence of an implemented or flight-tested control system. ArduPilot Copter and MAVLink over UART are selected; the exact FC board, UART configuration, firmware version, command rates and failsafe parameters remain to be verified.
 
 ## 2. System Responsibilities
 
@@ -60,7 +60,7 @@ The planned protocol should include a monotonically increasing sequence number f
 
 The ESP32 should use its own local receive time to determine how recently a valid message arrived. A phone timestamp may be useful for diagnostics, but must not be the sole freshness check because phone clocks can be inaccurate.
 
-The current implementation enforces one active browser pilot session, rejects duplicate/out-of-order sequence numbers, and reports pilot-input freshness. It still rejects all pilot commands because the FC adapter is locked. The implementation must reject expired commands. It must not continue forwarding an old joystick or throttle value as though it were fresh pilot input.
+The current implementation enforces one active browser pilot session, rejects duplicate/out-of-order sequence numbers, expires sessions after missed keepalives, and reports pilot-input freshness. The browser sends a session ping every 1 second; the ESP32 expires the session after 3.5 seconds without a ping. The 500 ms pilot-input freshness value is a UI diagnostic only and is not a flight failsafe. All pilot commands are still rejected because the FC adapter is locked. A future forwarding implementation must reject expired commands and must never continue forwarding an old joystick or throttle value as fresh pilot input.
 
 The final timeout must be selected and validated for the actual control protocol, FC firmware, and test setup.
 
@@ -81,9 +81,9 @@ The implementation should expose these states clearly to the Web GCS. A single g
 
 ## 6. Phone Disconnect and Heartbeat Rules
 
-A phone link can fail because of Wi-Fi interference, browser suspension, phone shutdown, or loss of network connectivity.
+A phone link can fail because of Wi-Fi interference, browser suspension, phone shutdown, or loss of network connectivity. The current Web GCS sends a ping every 1 second; the ESP32 expires the pilot session after 3.5 seconds without a ping.
 
-When the phone session closes or valid pilot input expires, the ESP32 must:
+When the phone session closes or its keepalive expires, the ESP32 must:
 
 - Mark the GCS pilot link unavailable.
 - Stop forwarding stale pilot commands.
@@ -195,5 +195,5 @@ A connected web page, successful serial transmission, or received heartbeat alon
 
 **Project:** AeroHero-UAV  
 **Document:** ESP32 Firmware Communication Architecture  
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** Design specification with initial Web GCS implementation; FC integration and hardware validation pending
