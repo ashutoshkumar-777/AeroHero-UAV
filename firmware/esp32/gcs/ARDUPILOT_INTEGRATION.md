@@ -4,7 +4,7 @@
 
 **Flight firmware selected: ArduPilot Copter.**
 
-ArduPilot is the selected flight-control platform for this project. The exact flight-controller board and hardware revision are still pending final procurement verification.
+ArduPilot is the selected flight-control platform for this project. **Flight-controller board selected for the project: Holybro Kakute H7 V2.** Confirm the exact product revision and pinout against the purchased unit before wiring or flashing.
 
 The ESP32 remains a companion computer and Wi-Fi bridge. It is not a flight controller and must never generate motor outputs.
 
@@ -61,14 +61,14 @@ A GCS failsafe is not a substitute for radio, battery, EKF, geofence, or other r
 
 ## 5. Flight-controller board evaluation
 
-The following boards are documented by ArduPilot and are candidates for this project. They are not yet purchased or finally selected.
+The following boards are documented by ArduPilot. We have selected the compact Holybro Kakute H7 V2 as the project design target; the Pixhawk 6C Mini is retained as an alternative only if the selected frame, wiring, or supply situation makes the Kakute unsuitable.
 
 | Candidate | Why it is relevant | Points to verify |
 |---|---|---|
 | Holybro Kakute H7 V2 | Compact H7-based controller; ArduPilot Copter documentation lists 8 motor/servo PWM outputs, 6 UARTs, battery voltage/current inputs and a 2S–8S input range | Exact hardware revision, board availability, ESC connector/pinout, current-sensor wiring, vibration isolation, GPS/compass needs |
 | Holybro Pixhawk 6C Mini | H7 Pixhawk-class controller with redundant IMUs and a smaller form factor than standard 6C | Dimensions/weight, fewer ports than standard 6C, connector and ESC integration, mounting and vibration isolation |
 
-The Kakute H7 V2 is the preferred compact-racing candidate for further evaluation. Pixhawk 6C Mini remains the more conventional Pixhawk-class alternative. The final choice must be made against the actual frame, ESC, battery, GPS/compass and mounting plan.
+**Project board decision: Holybro Kakute H7 V2.** It is a compact H7-based board with eight motor-capable outputs, six UARTs, 2S–8S input support, an onboard BMI270 IMU and barometer, and an external current-monitor input. It has no built-in compass, so an external compass/GPS module is required if the selected flight modes and navigation/failsafe plan need those sensors. Pixhawk 6C Mini remains the documented alternative, not the current design selection.
 
 Official board references:
 - https://ardupilot.org/copter/docs/common-holybro-kakuteh7-v2.html
@@ -76,6 +76,8 @@ Official board references:
 - https://ardupilot.org/plane/docs/common-autopilots.html
 
 ## 6. Hardware interface requirements
+
+For the Kakute H7 V2 design, UART1 (Telem1) is the planned ESP32-to-flight-controller MAVLink connection. The board documentation maps SERIAL1 to UART1 and exposes T1/R1 pins on the VTX connector. The UART protocol, baud rate, flow control, pin mapping, and logic voltage must still be configured and verified from the exact board revision. UART6 is the board's default RC input path, allowing an arranged receiver to be used during the RC baseline stage. Do not connect the ESP32 until the exact pinout and 3.3 V electrical levels have been checked.
 
 Before connecting the ESP32 to the flight controller, record and verify:
 
@@ -126,9 +128,9 @@ Never connect a 5 V UART signal directly to a 3.3 V-only ESP32 pin. Verify the e
 | Item | Status |
 |---|---|
 | ArduPilot Copter selected as firmware platform | Selected |
-| Exact FC board and revision | Pending |
+| Flight controller | Holybro Kakute H7 V2 selected; verify exact purchased revision | Design selected; hardware not yet acquired |
 | ESP32 web GCS and WebSocket transport | Initial implementation committed |
-| MAVLink UART transport | Not implemented |
+| MAVLink UART transport | Not implemented (UART1 / Telem1 planned) |
 | MAVLink telemetry decoder | Not implemented |
 | MANUAL_CONTROL input adapter | Not implemented; design target |
 | Arming/disarming integration | Locked |
