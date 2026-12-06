@@ -98,4 +98,4 @@ The phone-to-ESP32 heartbeat must never be allowed to conceal loss of the actual
 
 ## 8. Verification Status
 
-A previous PlatformIO firmware and LittleFS build passed before the latest MAVLink decoder addition. The current CI run must validate the new dependency and decoder. Filesystem upload, phone connection, sensor test, ArduPilot SITL execution, and hardware test remain pending until recorded results are available.
+GitHub Actions passed PlatformIO firmware compilation and LittleFS build with the receive-only MAVLink decoder and telemetry JSON path at commit `3f73b1d81bb0a6053daa12a53dd6aa7862a09001`. Newer telemetry-freshness and UI changes are awaiting the latest CI run. Filesystem upload, phone connection, sensor test, ArduPilot SITL execution, and hardware test remain pending until recorded results are available.
