@@ -98,7 +98,7 @@ void GcsServer::handleMessage(uint8_t clientId, const uint8_t *payload, size_t l
         return;
     }
 
-    StaticJsonDocument<256> document;
+    JsonDocument document;
     const DeserializationError error = deserializeJson(document, payload, length);
     if (error) {
         sendJson(clientId, "{\"type\":\"error\",\"reason\":\"INVALID_JSON\"}");
@@ -170,16 +170,16 @@ void GcsServer::handleMessage(uint8_t clientId, const uint8_t *payload, size_t l
     sendJson(clientId, "{\"type\":\"error\",\"reason\":\"UNKNOWN_MESSAGE_TYPE\"}");
 }
 
-void GcsServer::sendJson(uint8_t clientId, const String &message) {
+void GcsServer::sendJson(uint8_t clientId, String message) {
     websocketServer.sendTXT(clientId, message);
 }
 
 void GcsServer::broadcastTelemetry() {
-    websocketServer.broadcastTXT(buildTelemetryJson());
+    String payload = buildTelemetryJson();\n    websocketServer.broadcastTXT(payload);
 }
 
 String GcsServer::buildTelemetryJson() const {
-    StaticJsonDocument<768> document;
+    JsonDocument document;
     document["type"] = "telemetry";
     document["uptime_ms"] = millis();
     document["wifi_clients"] = WiFi.softAPgetStationNum();
@@ -189,7 +189,7 @@ String GcsServer::buildTelemetryJson() const {
     document["control_status"] = flightController.status();
     document["sensor_timestamp_ms"] = latestSensorData.timestampMs;
 
-    JsonObject imu = document.createNestedObject("mpu6050");
+    JsonObject imu = document["mpu6050"].to<JsonObject>();
     imu["valid"] = latestSensorData.mpu6050.valid;
     imu["ax"] = latestSensorData.mpu6050.accelerationX;
     imu["ay"] = latestSensorData.mpu6050.accelerationY;
@@ -199,11 +199,11 @@ String GcsServer::buildTelemetryJson() const {
     imu["gz"] = latestSensorData.mpu6050.gyroscopeZ;
     imu["temperature_c"] = latestSensorData.mpu6050.temperature;
 
-    JsonObject ultrasonic = document.createNestedObject("ultrasonic");
+    JsonObject ultrasonic = document["ultrasonic"].to<JsonObject>();
     ultrasonic["valid"] = latestSensorData.ultrasonic.valid;
     ultrasonic["distance_cm"] = latestSensorData.ultrasonic.distanceCm;
 
-    JsonObject sensorHealth = document.createNestedObject("sensor_health");
+    JsonObject sensorHealth = document["sensor_health"].to<JsonObject>();
     sensorHealth["mpu6050"] = latestSensorHealth.mpu6050Healthy;
     sensorHealth["ultrasonic"] = latestSensorHealth.ultrasonicHealthy;
     sensorHealth["system"] = latestSensorHealth.systemHealthy;
