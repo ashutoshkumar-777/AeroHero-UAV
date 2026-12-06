@@ -3,123 +3,170 @@
 
 ## 1. Overview
 
-AeroHero-UAV follows a modular architecture consisting of four major subsystems:
+AeroHero-UAV follows a modular architecture consisting of five major subsystems:
 
 1. Flight Control System
-2. Embedded Sensor and Telemetry System
-3. Propulsion and Power System
-4. Ground Control Station (GCS)
+2. ESP32 Companion System
+3. Sensor Subsystem
+4. Propulsion and Power System
+5. Smartphone Ground Control Station (GCS)
 
-Each subsystem performs a specific function and communicates with other subsystems through defined interfaces.
+The system is designed to provide smartphone-based pilot input, wireless telemetry, sensor monitoring, and dedicated flight stabilization.
 
-The architecture is designed to keep flight-critical operations separate from experimental embedded and communication features.
+Flight-critical operations remain under the responsibility of a suitable dedicated flight controller. The ESP32 acts as a companion controller and communication bridge.
 
 ## 2. High-Level Architecture
 
+### 2.1 Main System Architecture
+
 ```text
-                  ┌─────────────────────────┐
-                  │    Ground Control       │
-                  │   Station (Phone/Web)   │
-                  └────────────┬────────────┘
-                               │
-                        Wireless Link
-                               │
-                  ┌────────────▼────────────┐
-                  │       ESP32             │
-                  │ Companion Subsystem     │
-                  └────────────┬────────────┘
-                               │
-                       Telemetry / Data
-                               │
-                  ┌────────────▼────────────┐
-                  │    Flight Controller    │
-                  │                         │
-                  │ Stabilization & Control │
-                  └────────────┬────────────┘
-                               │
-                         Motor Signals
-                               │
-                  ┌────────────▼────────────┐
-                  │          ESC             │
-                  └────────────┬────────────┘
-                               │
-                  ┌────────────▼────────────┐
-                  │    Brushless Motors     │
-                  │       (4 Motors)        │
-                  └─────────────────────────┘
+          SMARTPHONE
+    ┌──────────────────────┐
+    │  Ground Control     │
+    │  Station (Website)  │
+    │                      │
+    │ Virtual Joystick     │
+    │ Throttle             │
+    │ Telemetry Dashboard  │
+    │ Arm / Disarm Request │
+    └──────────┬───────────┘
+               │
+         Wi-Fi / WebSocket
+               │
+    ┌──────────▼───────────┐
+    │        ESP32         │
+    │                      │
+    │ Web Communication    │
+    │ Command Validation   │
+    │ Sensor Acquisition   │
+    │ Telemetry Processing │
+    └──────────┬───────────┘
+               │
+       Supported FC Interface
+          (To be selected)
+               │
+    ┌──────────▼───────────┐
+    │   Flight Controller  │
+    │                      │
+    │ Onboard IMU          │
+    │ Attitude Estimation  │
+    │ Stabilization        │
+    │ Arming / Failsafe    │
+    │ Motor Mixing         │
+    └──────────┬───────────┘
+               │
+         Motor Signals
+               │
+    ┌──────────▼───────────┐
+    │         ESC          │
+    └──────────┬───────────┘
+               │
+    ┌──────────▼───────────┐
+    │   Brushless Motors   │
+    │       (4 Motors)     │
+    └──────────────────────┘
 
 
-       Sensors
-          │
-          ▼
-   ┌──────────────┐
-   │ MPU6050      │
-   │ Ultrasonic   │
-   └──────┬───────┘
-          │
-          ▼
-       ESP32
+    EXTERNAL SENSOR SUBSYSTEM
+
+    ┌──────────────┐
+    │   MPU6050    │
+    └──────┬───────┘
+           │ I2C
+           │
+    ┌──────▼───────┐
+    │    ESP32     │
+    └──────▲───────┘
+           │ GPIO
+    ┌──────┴───────┐
+    │  Ultrasonic  │
+    │    Sensor    │
+    └──────────────┘
 ```
 
-**Note:** This is a conceptual architecture. The exact communication interfaces and wiring will be finalized after component selection. The flight controller uses its own onboard sensors for flight stabilization.
+The diagram represents the intended architecture, not a completed hardware implementation.
+
+### 2.2 Communication Direction
+
+The system supports two logical communication paths:
+
+**Pilot command path:**
+
+Smartphone → ESP32 → Supported Flight Controller Interface → Flight Controller
+
+**Telemetry path:**
+
+Flight Controller / External Sensors → ESP32 → Smartphone
+
+The actual flight-controller communication protocol and available data depend on the selected hardware and firmware.
 
 ## 3. Subsystem Description
 
 ### 3.1 Flight Control System
 
-The flight controller is the primary control unit responsible for stable flight.
+The dedicated flight controller is the primary flight-control unit.
 
 Responsibilities:
 
 - Read onboard inertial sensor measurements.
 - Estimate drone attitude.
 - Execute stabilization algorithms.
-- Generate motor control outputs.
+- Process supported pilot control inputs.
+- Generate motor-control outputs.
 - Manage arming and disarming.
 - Support configured flight modes.
-- Execute failsafe behavior.
+- Execute configured failsafe behaviour.
 
-The flight controller will be selected according to the drone frame, motor configuration, firmware support, and budget.
+The selected flight controller must support a suitable and documented communication interface before smartphone-based control can be integrated.
 
 ### 3.2 ESP32 Companion Subsystem
 
-The ESP32 is intended for experimental embedded development and supplementary data handling.
+The ESP32 acts as the communication and external sensor-processing unit.
 
 Responsibilities:
 
-- Read external sensor measurements.
-- Interface with MPU6050.
-- Interface with ultrasonic sensors.
-- Process experimental sensor data.
-- Transmit telemetry.
-- Communicate with the Ground Control Station.
+- Establish wireless communication with the smartphone.
+- Support the web-based GCS.
+- Receive and validate incoming commands.
+- Forward supported control inputs through the selected flight-controller interface.
+- Receive available flight-controller telemetry.
+- Read external sensors.
+- Process supplementary sensor measurements.
+- Transmit telemetry to the GCS.
+- Monitor communication health.
 
-The ESP32 will not independently control the racing drone's motors.
+The ESP32 must not directly generate motor-control signals or replace the dedicated flight controller.
 
 ### 3.3 Sensor Subsystem
 
 #### MPU6050
 
-The MPU6050 combines:
-- 3-axis accelerometer
-- 3-axis gyroscope
+The MPU6050 contains:
+
+- Three-axis accelerometer
+- Three-axis gyroscope
 
 Planned experiments:
+
 - Acceleration measurement
 - Angular velocity measurement
 - Sensor calibration
 - Orientation estimation experiments
-- Noise and filtering analysis
+- Noise analysis
+- Filtering
+
+The external MPU6050 is connected to the ESP32 for supplementary experiments. It does not replace the flight controller's onboard IMU.
 
 #### Ultrasonic Sensor
 
 Planned experiments:
+
 - Distance measurement
-- Obstacle proximity detection
+- Proximity measurement
 - Measurement accuracy testing
 - Sensor response-time analysis
 
-Ultrasonic measurements are supplementary and will not be treated as the primary obstacle-avoidance system during high-speed flight.
+Ultrasonic measurements are supplementary and will not be treated as the primary obstacle-avoidance system during high-speed racing flight.
 
 ### 3.4 Propulsion System
 
@@ -130,81 +177,144 @@ The propulsion system consists of:
 - Propellers
 - Power distribution system
 
-The flight controller generates the motor control signals. The ESC drives the motors according to those signals.
+The flight controller generates supported motor-control signals. The ESC drives the brushless motors according to those signals.
 
-### 3.5 Ground Control Station
+Motor configuration and propulsion components will be finalized after hardware selection.
 
-The Ground Control Station will initially be a mobile-friendly web application.
+### 3.5 Smartphone Ground Control Station
+
+The GCS will be a custom, responsive web application accessible through a smartphone browser.
+
+Its purpose is to provide both monitoring and pilot-input functionality.
 
 Planned features:
 
-- Connection status
-- Sensor data display
-- Telemetry monitoring
-- Battery information, where available
-- Flight-controller status, where supported
-- Data logging
+- Wireless connection interface
+- Connection and communication status
+- Virtual joystick
+- Throttle control
+- Arming and disarming requests
+- Supported flight-mode selection
+- Live sensor readings
+- Available flight-controller telemetry
+- Battery information where supported
+- Emergency disarm request
+- Data logging and diagnostics
 
-Any future command interface must use validated flight-controller interfaces and safety checks.
+The interface will be developed using HTML, CSS, and JavaScript.
+
+The ESP32 will provide the embedded communication backend using C++.
+
+The GCS will not directly control individual motor outputs. Pilot inputs must pass through the validated flight-controller control pathway.
 
 ## 4. Communication Architecture
 
-| Connection | Purpose | Interface |
+| Connection | Purpose | Planned Interface |
 |---|---|---|
-| MPU6050 → ESP32 | Sensor readings | I2C |
-| Ultrasonic → ESP32 | Distance measurement | GPIO |
-| ESP32 → GCS | Telemetry | Wi-Fi |
-| ESP32 ↔ Flight Controller | Data exchange | To be selected |
-| Flight Controller → ESC | Motor control | Supported FC output protocol |
+| Smartphone → ESP32 | Pilot inputs and requests | Wi-Fi / WebSocket |
+| ESP32 → Smartphone | Telemetry and status | Wi-Fi / WebSocket |
+| MPU6050 → ESP32 | Sensor measurements | I2C |
+| Ultrasonic → ESP32 | Distance measurements | GPIO |
+| ESP32 ↔ Flight Controller | Commands and telemetry | To be selected |
+| Flight Controller → ESC | Motor-control signals | Supported FC output protocol |
 | ESC → Motors | Motor drive | Electrical power |
 
-The final interfaces depend on the selected hardware.
+### Communication Considerations
+
+- WebSocket will be used for continuous live communication where appropriate.
+- HTTP may be used for configuration and serving the web interface.
+- The flight-controller protocol must be selected only after confirming hardware and firmware compatibility.
+- Communication messages must have defined formats and validation rules.
+- The system must detect communication interruptions and handle them safely.
+
+No specific flight-controller protocol is considered finalized at this stage.
 
 ## 5. Power Architecture
 
-The power subsystem will distribute electrical power to:
+The power subsystem supplies the propulsion and electronic components.
+
+Expected loads include:
 
 - ESC and motors
 - Flight controller
 - ESP32
-- Sensors
+- External sensors
 - Other peripherals
 
-Voltage regulators and suitable power distribution components will be selected according to component requirements.
+The design must account for:
 
-Power compatibility and current capacity must be verified before connecting components.
+- Battery voltage and current ratings
+- Regulator output voltage
+- Current capacity
+- Electrical noise
+- Ground connections
+- Component voltage compatibility
+- Battery protection and charging safety
+
+The final power-distribution design will be documented after component selection.
 
 ## 6. Safety Architecture
 
-The following safety principles will be maintained:
+Safety must be considered throughout the system.
 
-1. Flight stabilization remains under the dedicated flight controller.
-2. Loss of communication must not cause uncontrolled motor operation.
-3. Arming must require appropriate safety conditions.
-4. Sensor failures must not compromise the flight controller.
-5. Motor testing must initially be performed without propellers.
-6. Battery voltage and current limits must be respected.
+The following principles will be followed:
 
-## 7. Future Architecture Improvements
+1. Flight stabilization and motor outputs remain under the dedicated flight controller.
+2. ESP32 must not directly drive the propulsion motors.
+3. Incoming pilot commands must be validated.
+4. Arming must require appropriate safety conditions.
+5. Communication loss must not result in uncontrolled motor operation.
+6. The flight controller must have an independently configured communication-loss failsafe.
+7. Emergency disarm functionality must be implemented and tested.
+8. External sensor failures must not compromise primary flight stabilization.
+9. Initial motor tests must be conducted without propellers.
+10. Battery and power-system limits must be respected.
 
-Potential future additions:
+A smartphone Wi-Fi link alone is not considered a proven safety mechanism.
+
+The system must undergo simulation, bench testing, communication-loss testing, and controlled validation before any flight attempt.
+
+## 7. Development and Integration Strategy
+
+The system will be developed in the following order:
+
+1. Finalize project documentation and architecture.
+2. Verify hardware selection and component compatibility.
+3. Complete external sensor integration.
+4. Organize ESP32 firmware into independent modules.
+5. Develop Wi-Fi communication and the web backend.
+6. Develop the smartphone GCS frontend.
+7. Implement live telemetry exchange.
+8. Select and validate the flight-controller communication interface.
+9. Implement and test pilot-input handling and safety mechanisms.
+10. Perform simulation and controlled system testing.
+11. Complete hardware integration and assembly.
+
+Each stage must be tested before proceeding to the next integration stage.
+
+## 8. Future Architecture Improvements
+
+Potential future additions include:
 
 - GPS module
-- Dedicated telemetry radio
 - FPV camera and video transmission
+- Dedicated telemetry radio
 - Additional environmental sensors
-- Flight data logging
-- Advanced Ground Control Station
-- Simulation-based testing
+- Advanced flight-data logging
+- Improved GCS visualizations
+- Simulation-based development
+- Additional autonomous features
 
-## 8. Architecture Status
+These are not assumed to be part of the initial implementation.
 
-**Status:** Initial conceptual design
+## 9. Architecture Status
 
-The architecture will be updated as hardware selection, wiring design, and integration decisions are finalized.
+**Status:** Conceptual architecture updated; implementation pending.
+
+The architecture will be revised as hardware selection, communication protocols, wiring, and test results are finalized.
 
 ---
 
-**Project:** AeroHero-UAV
-**Document:** System Architecture
-**Version:** 1.0
+**Project:** AeroHero-UAV  
+**Document:** System Architecture  
+**Version:** 2.0
