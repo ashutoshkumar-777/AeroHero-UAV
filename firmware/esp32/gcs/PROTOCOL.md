@@ -26,6 +26,8 @@ Messages are UTF-8 JSON text frames. The ESP32 rejects empty messages and messag
 {"type":"ping"}
 ```
 
+The browser sends this keepalive once per second while it owns the pilot session. The ESP32 expires the session after 3.5 seconds without a ping, clears pilot-input freshness, and rejects subsequent messages from that session. This heartbeat represents browser-session liveness only; it is not an ArduPilot MAVLink heartbeat.
+
 Response:
 
 ```json
@@ -55,7 +57,7 @@ Bounds enforced by the current parser:
 | `yaw` | -1.0 to +1.0 |
 | `throttle` | 0.0 to 1.0 |
 
-The parser rejects missing/invalid fields, non-finite values, out-of-range values, and duplicate or older sequence numbers. Only the first connected browser session is granted the pilot-session role; competing sessions are rejected. Disconnecting the active session clears pilot freshness and sequence state.
+The parser rejects missing/invalid fields, non-finite values, out-of-range values, and duplicate or older sequence numbers. Only the first connected browser session is granted the pilot-session role; competing sessions are rejected. The browser sends a ping every 1 second; the ESP32 expires the session after 3.5 seconds without a ping. Disconnecting or expiring the active session clears pilot freshness, heartbeat and sequence state.
 
 **Current response:** `command_rejected` with reason `FC_NOT_CONFIGURED_CONTROL_LOCKED`. This is intentional. A validly shaped message is not an accepted flight command.
 
@@ -78,7 +80,7 @@ No arming or disarming action is performed.
 The ESP32 broadcasts a telemetry JSON object periodically while the WebSocket connection is active. The current payload includes:
 
 - ESP32 uptime and number of connected Wi-Fi clients.
-- Whether a valid-shaped pilot-input test message arrived recently. This is a UI diagnostic only; it is not an FC heartbeat or failsafe indicator.
+- Whether a valid-shaped pilot-input test message arrived within the UI freshness window. This is a UI diagnostic only; it is not an FC heartbeat or failsafe indicator. Phone-session liveness is tracked separately through browser pings.
 - FC configuration/connection placeholder state and control-lock status.
 - External MPU6050 accelerometer, gyroscope, temperature, and validity.
 - External ultrasonic distance and validity.
