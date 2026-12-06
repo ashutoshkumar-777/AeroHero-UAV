@@ -29,7 +29,7 @@
 | ArduPilot MANUAL_CONTROL host-side mapping reference | Implemented |
 | Host-side pilot-input unit tests | Passed in CI at commit `c20d26f` |
 | Loopback-only ArduPilot SITL MANUAL_CONTROL harness | Syntax passed in CI; execution against SITL pending |
-| Web GCS JavaScript syntax check in CI | Passed at commit `c20d26f`; latest UI reset/mode display changes pending rerun |
+| Web GCS JavaScript syntax check in CI | Passed at commit `c20d26f`; UI reset passed at commit `1b01bb2`; latest Copter-mode display change pending rerun |
 | ESP32 receive-only MAVLink UART telemetry transport | Implemented behind a default-disabled compile-time gate; pins pending |
 | MAVLink heartbeat, attitude, battery and position decoder | Implemented; hardware verification pending |
 | Flight-controller command forwarding | Deliberately locked |
