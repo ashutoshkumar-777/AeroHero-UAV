@@ -133,11 +133,14 @@ Update this table after physically verifying the connections.
 
 Possible future connections:
 
-- UART communication with flight controller
+- UART communication with the ArduPilot flight controller (receive-only MAVLink telemetry module exists but is disabled by default)
+- GPS module
 - Additional I2C sensors
 - GPS module
 - Buzzer
 - Telemetry peripherals
+
+The ESP32 UART RX/TX GPIO numbers are intentionally not assigned yet. Finalize them only after identifying the exact ESP32 DevKit variant and the selected FC UART port. For a full-duplex link, FC TX connects to ESP32 RX and ESP32 TX connects to FC RX, with a verified common ground. Confirm both sides' logic levels before connecting. Do not enable `AEROHERO_ENABLE_FC_MAVLINK_TELEMETRY` until the board pinout, baud rate, UART protocol setting and wiring are confirmed.
 
 All future connections must be checked for GPIO conflicts and electrical compatibility.
 
