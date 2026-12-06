@@ -279,7 +279,7 @@ Every major design change should include:
 | Flight firmware | ArduPilot Copter selected |
 | FC communication | MAVLink over UART selected as the planned interface |
 | Pilot input | MANUAL_CONTROL preferred for SITL evaluation; ESP32 forwarding remains locked |
-| Flight-controller board | Holybro Kakute H7 V2 recommended compact candidate; final fit/availability verification pending |
+| Flight-controller board | Holybro Kakute H7 V1.5 recommended compact candidate; final fit/availability verification pending |
 | Pilot interface | Smartphone Web GCS remains the primary project objective |
 | RC equipment | May be arranged for baseline testing and early backup |
 | Budget | No fixed cap; safety and compatibility first |
