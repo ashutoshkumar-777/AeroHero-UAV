@@ -136,7 +136,6 @@ Possible future connections:
 - UART communication with the ArduPilot flight controller (receive-only MAVLink telemetry module exists but is disabled by default)
 - GPS module
 - Additional I2C sensors
-- GPS module
 - Buzzer
 - Telemetry peripherals
 
