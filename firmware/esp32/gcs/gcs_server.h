@@ -29,6 +29,8 @@ private:
     uint32_t lastValidPilotInputMs = 0;
     bool havePilotSequence = false;
     bool phonePilotInputFresh = false;
+    bool pilotSessionActive = false;
+    uint8_t pilotClientId = 0;
 
     static GcsServer *activeInstance;
     static void onWebSocketEvent(uint8_t clientId, WStype_t type, uint8_t *payload, size_t length);
