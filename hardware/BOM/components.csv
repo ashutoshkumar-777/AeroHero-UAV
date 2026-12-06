@@ -1,11 +1,11 @@
 
 Component,Quantity,Category,Specification to Confirm,Estimated Cost (INR),Actual Cost (INR),Purchase Status,Notes
-Drone Frame,1,Mechanical,Frame size and wheelbase,,,Not Purchased,Select according to racing requirements
-Brushless Motors,4,Propulsion,Motor KV and size,,,Not Purchased,Must match propellers and battery
-ESC,1,Propulsion,4-in-1 or individual ESC and current rating,,,Not Purchased,Must be compatible with motors and battery
+Drone Frame,1,Mechanical,TBS Source One V5.1 5-inch X frame; 226mm wheelbase; 30.5x30.5 stack; confirm before purchase,,,Not Purchased,Provisional baseline; 5-inch frame pairing pending user confirmation
+Brushless Motors,4,Propulsion,2207 or 2306 class; 6S KV to be selected after thrust/weight target,,,Not Purchased,Proposed 5-inch racing baseline
+ESC,1,Propulsion,4-in-1 ESC; 3-6S; 45A or higher; telemetry/current sensing preferred,,,Not Purchased,Confirm motor current and FC connector compatibility
 Flight Controller,1,Control,Holybro Kakute H7 V1.5 candidate; ArduPilot target and 30.5x30.5 frame fit to verify,,,Not Purchased,Dedicated flight stabilization; Pixhawk 6C Mini alternative
-LiPo Battery,1,Power,Cell count capacity and discharge rating,,,Not Purchased,Must match ESC and motor requirements
-Propeller Sets,2,Propulsion,Size pitch and rotation direction,,,Not Purchased,Keep spare propellers
+LiPo Battery,1,Power,6S 1050-1500mAh target; quality cells and verified current rating,,,Not Purchased,Proposed 5-inch baseline; final capacity depends on AUW and flight-time target
+Propeller Sets,2,Propulsion,5-inch tri-blade; pitch and rotation direction to match motor/ESC test,,,Not Purchased,Proposed 5-inch baseline; keep spare sets
 LiPo Balance Charger,1,Power,Compatible cell count and charging current,,,Not Purchased,Required for safe LiPo charging
 ESP32 Development Board,1,Embedded System,Board variant and GPIO availability,,,Not Purchased,Companion controller
 MPU6050 Module,1,Sensor,I2C compatibility,,,Available or To Confirm,External sensor experimentation
