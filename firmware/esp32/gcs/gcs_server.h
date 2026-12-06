@@ -27,6 +27,7 @@ private:
     uint32_t lastTelemetryBroadcast = 0;
     uint32_t lastPilotSequence = 0;
     uint32_t lastValidPilotInputMs = 0;
+    uint32_t lastPhoneHeartbeatMs = 0;
     bool havePilotSequence = false;
     bool phonePilotInputFresh = false;
     bool pilotSessionActive = false;
