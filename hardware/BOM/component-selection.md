@@ -122,9 +122,9 @@ The selected flight controller and firmware must be checked for:
 
 The exact firmware protocol and command pathway must be verified from official documentation before hardware purchase or implementation.
 
-### Selected Flight Firmware and Control-Link Decision
+### Firmware Candidates and Control-Link Decision
 
-#### 1. ArduPilot Copter — Selected
+#### 1. ArduPilot Copter — Leading Candidate
 
 **Decision: ArduPilot Copter is selected as the project's flight firmware.** Official ArduPilot documentation describes GCS-only Copter operation as possible, although it generally recommends an RC system as the primary control method. Our phone-based GCS objective remains, with a compatible RC system arranged for baseline testing and available as a backup during early evaluation. See `firmware/esp32/gcs/ARDUPILOT_INTEGRATION.md`.
 
@@ -139,7 +139,9 @@ Its suitability for our racing-drone requirements, selected hardware, and smartp
 
 #### 2. Betaflight — Not Selected
 
-Betaflight is designed for racing-focused flight control, but remains only a comparison reference in this project's design history.
+ArduPilot Copter is the selected firmware platform. Betaflight remains only a comparison reference in the project's design history.
+
+Betaflight is designed for racing-focused flight control.
 
 However, its documented MSP control configurations have important limitations:
 
@@ -211,7 +213,7 @@ The final protocol and hardware compatibility must be verified before implementa
 | Item | Current Decision | Status |
 |---|---|---|
 | Flight firmware | ArduPilot Copter | Selected |
-| Flight controller board | Holybro Kakute H7 V2 | Selected design target; verify exact purchased revision |
+| Flight controller board | Holybro Kakute H7 V2 (preferred compact candidate); Pixhawk 6C Mini alternative | Final board selection pending |
 | Smartphone Web GCS | Primary project control interface | Planned |
 | ESP32 communication | MAVLink over UART | Planned; exact UART configuration pending |
 | Arranged RC transmitter and receiver | Initial testing and backup | To be arranged |
