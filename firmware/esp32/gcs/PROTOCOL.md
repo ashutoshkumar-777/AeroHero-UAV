@@ -26,7 +26,7 @@ Messages are UTF-8 JSON text frames. The ESP32 rejects empty messages and messag
 {"type":"ping"}
 ```
 
-The browser sends this keepalive once per second while it owns the pilot session. The ESP32 expires the session after 3.5 seconds without a ping, clears pilot-input freshness, and rejects subsequent messages from that session. This heartbeat represents browser-session liveness only; it is not an ArduPilot MAVLink heartbeat.
+The browser sends this keepalive once per second while it owns the pilot session. Separately, it streams the current joystick/throttle state at 20 Hz while the session is active. The 20 Hz pilot-input stream is currently accepted only for parser/freshness testing and is still rejected before the FC interface. The ESP32 expires the session after 3.5 seconds without a ping, clears pilot-input freshness, and rejects subsequent messages from that session. This heartbeat represents browser-session liveness only; it is not an ArduPilot MAVLink heartbeat.
 
 Response:
 
@@ -80,7 +80,7 @@ No arming or disarming action is performed.
 The ESP32 broadcasts a telemetry JSON object periodically while the WebSocket connection is active. The current payload includes:
 
 - ESP32 uptime and number of connected Wi-Fi clients.
-- Whether a valid-shaped pilot-input test message arrived within the UI freshness window. This is a UI diagnostic only; it is not an FC heartbeat or failsafe indicator. Phone-session liveness is tracked separately through browser pings.
+- Whether a valid-shaped pilot-input test message arrived within the 500 ms UI freshness window. This is a UI diagnostic only; it is not an FC heartbeat or failsafe indicator. Phone-session liveness is tracked separately through browser pings.
 - FC configuration/connection placeholder state and control-lock status.
 - External MPU6050 accelerometer, gyroscope, temperature, and validity.
 - External ultrasonic distance and validity.
@@ -113,5 +113,5 @@ A missing or invalid sensor reading must be interpreted as unavailable, not as a
 
 **Project:** AeroHero-UAV  
 **Document:** Web GCS Message Protocol  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Initial test protocol; flight-control integration locked
