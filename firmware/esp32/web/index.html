@@ -33,7 +33,7 @@
   </header>
 
   <div class="warning"><strong>CONTROL LOCKED — TELEMETRY / UI TEST ONLY.</strong><br>
-    The flight controller and its supported control protocol have not yet been selected and verified. Joystick, throttle, arm and disarm inputs are not sent to motors or a flight controller. Do not use this page to fly.
+    ArduPilot Copter is the selected firmware, but the exact flight-controller board and MAVLink connection are not yet verified. Joystick and throttle are currently UI tests only; arm and disarm remain disabled. This page cannot fly the aircraft.
   </div>
 
   <div class="grid">
@@ -90,14 +90,14 @@
 (() => {
   const $ = id => document.getElementById(id);
   const connection = $('connection');
-  let socket, reconnectTimer, sequence = 0, roll = 0, pitch = 0, yaw = 0, dragging = false;
+  let socket, reconnectTimer, sequence = 0, roll = 0, pitch = 0, yaw = 0, dragging = false, pilotSessionGranted = false;
   const throttle = $('throttle'), yawControl = $('yaw'), pad = $('pad'), knob = $('knob');
 
   function connect() {
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
     socket = new WebSocket(scheme + '://' + location.hostname + ':81/');
-    socket.onopen = () => { connection.textContent = 'ESP32 CONNECTED'; connection.classList.add('online'); $('espLink').textContent = 'CONNECTED'; };
-    socket.onclose = () => { connection.textContent = 'DISCONNECTED'; connection.classList.remove('online'); $('espLink').textContent = 'DISCONNECTED'; $('inputState').textContent = 'NO LINK'; reconnectTimer = setTimeout(connect, 1500); };
+    socket.onopen = () => { pilotSessionGranted = false; connection.textContent = 'ESP32 CONNECTED'; connection.classList.add('online'); $('espLink').textContent = 'CONNECTED · WAITING FOR SESSION'; };
+    socket.onclose = () => { pilotSessionGranted = false; connection.textContent = 'DISCONNECTED'; connection.classList.remove('online'); $('espLink').textContent = 'DISCONNECTED'; $('inputState').textContent = 'NO LINK'; reconnectTimer = setTimeout(connect, 1500); };
     socket.onerror = () => socket.close();
     socket.onmessage = event => {
       let data; try { data = JSON.parse(event.data); } catch (_) { return; }
@@ -106,7 +106,7 @@
         $('fcLink').className = data.fc_connected ? '' : 'control-lock';
         $('clients').textContent = data.wifi_clients ?? '—';
         $('uptime').textContent = Math.floor((data.uptime_ms || 0) / 1000) + ' s';
-        $('inputState').textContent = data.phone_input_fresh ? 'RECENT INPUT' : 'NO FRESH INPUT';
+        $('inputState').textContent = data.phone_input_received_recently ? 'PHONE INPUT RECEIVED' : 'NO RECENT INPUT';
         const imu = data.mpu6050;
         $('imu').textContent = imu?.valid ? 'VALID · ' + Number(imu.ax).toFixed(1) + ', ' + Number(imu.ay).toFixed(1) + ', ' + Number(imu.az).toFixed(1) : 'INVALID / NO DATA';
         const sonar = data.ultrasonic;
@@ -119,7 +119,7 @@
   }
 
   function sendInput() {
-    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    if (!pilotSessionGranted || !socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify({type:'pilot_input', seq:++sequence, roll, pitch, yaw, throttle:Number(throttle.value)/100}));
   }
 
