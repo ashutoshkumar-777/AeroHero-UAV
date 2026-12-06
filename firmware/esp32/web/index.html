@@ -101,7 +101,16 @@
     socket.onerror = () => socket.close();
     socket.onmessage = event => {
       let data; try { data = JSON.parse(event.data); } catch (_) { return; }
-      if (data.type === 'hello') {\n        $('message').textContent = data.reason || 'GCS session connected.';\n      } else if (data.type === 'error') {\n        $('message').textContent = 'GCS session error: ' + data.reason;\n      } else if (data.type === 'telemetry') {
+      if (data.type === 'hello') {
+        pilotSessionGranted = data.pilot_session === true;
+        connection.textContent = pilotSessionGranted ? 'GCS SESSION ACTIVE' : 'GCS SESSION LOCKED';
+        $('message').textContent = data.reason || 'GCS session connected.';
+      } else if (data.type === 'error') {
+        pilotSessionGranted = false;
+        connection.textContent = 'GCS SESSION BUSY / EXPIRED';
+        $('message').textContent = 'GCS session error: ' + data.reason;
+        if (data.reason === 'PILOT_SESSION_EXPIRED') socket.close();
+      } else if (data.type === 'telemetry') {
         $('fcLink').textContent = data.fc_connected ? 'CONNECTED' : 'NOT CONFIGURED';
         $('fcLink').className = data.fc_connected ? '' : 'control-lock';
         $('clients').textContent = data.wifi_clients ?? '—';
@@ -140,6 +149,11 @@
   yawControl.addEventListener('input', () => { yaw = Number(yawControl.value) / 100; $('yawValue').textContent = yawControl.value; sendInput(); });
   $('arm').addEventListener('click', () => socket?.send(JSON.stringify({type:'arm'})));
   $('disarm').addEventListener('click', () => socket?.send(JSON.stringify({type:'disarm'})));
+  setInterval(() => {
+    if (pilotSessionGranted && socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({type:'ping'}));
+    }
+  }, 1000);
   connect();
 })();
 </script>
