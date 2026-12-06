@@ -37,6 +37,10 @@
 | ArduPilot SITL end-to-end validation | Not completed; local loopback test harness added |
 | Physical FC, ESC, motor and sensor validation | Not completed |
 
+## Provisional mechanical baseline
+
+The proposed frame is the TBS Source One V5.1 5-inch X frame (226 mm wheelbase, 30.5 × 30.5 mm stack pattern, approximately 123.5 g). It matches the mounting pattern of the preferred Kakute H7 V1.5 candidate on paper. This 5-inch pairing is provisional and awaits user confirmation plus a final stack/ESC/battery clearance review.
+
 ## Flight-controller candidate evaluation
 
 Holybro Kakute H7 V1.5 is the preferred compact-racing candidate to evaluate. Holybro lists an STM32H743, ICM-42688-P IMU, SPA06 barometer, eight motor outputs plus LED, six UARTs (UART2 used internally for Bluetooth), 3S–8S input and a 30.5 × 30.5 mm mounting pattern. Holybro lists the ArduPilot KakuteH7 target. Pixhawk 6C Mini is the alternative if Pixhawk-class redundancy and vibration isolation are prioritized over compactness.
@@ -58,7 +62,7 @@ GitHub Actions run [47646031085](https://github.com/ashutoshkumar-777/AeroHero-U
 
 ## Remaining engineering work
 
-1. Confirm the frame size and FC mounting pattern; then finalize the flight-controller board.
+1. Confirm the proposed 5-inch Source One V5.1 frame baseline; then finalize the Kakute H7 V1.5 board and stack fit.
 2. Record exact FC hardware revision, ArduPilot firmware target, UART port, connector pinout, voltage levels and baud rate.
 3. Implement a MAVLink transport and telemetry decoder behind a default-disabled safety gate.
 4. Run ArduPilot Copter SITL tests for telemetry, MANUAL_CONTROL acceptance, axis direction, link loss and failsafe recovery.
