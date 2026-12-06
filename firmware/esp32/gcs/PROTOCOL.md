@@ -1,0 +1,111 @@
+# AeroHero-UAV Web GCS Message Protocol
+
+## 1. Scope
+
+This document describes the initial phone-browser ↔ ESP32 WebSocket message format.
+
+The current implementation supports connection status, telemetry, JSON validation, numeric bounds, and sequence checking. The flight-controller adapter is a locked placeholder. **No pilot command is currently forwarded to a flight controller.**
+
+## 2. Network Endpoints
+
+| Service | Endpoint |
+|---|---|
+| GCS web page | `http://192.168.4.1/` |
+| WebSocket | `ws://192.168.4.1:81/` |
+| Wi-Fi access point | `AeroHero-GCS` |
+
+The SSID and example password are defined in `gcs/gcs_config.h`. Change the example password before using the access point in a shared environment.
+
+## 3. Browser-to-ESP32 Messages
+
+Messages are UTF-8 JSON text frames. The ESP32 rejects empty messages and messages larger than the configured maximum length.
+
+### 3.1 Ping
+
+```json
+{"type":"ping"}
+```
+
+Response:
+
+```json
+{"type":"pong"}
+```
+
+### 3.2 Pilot-input test message
+
+```json
+{
+  "type": "pilot_input",
+  "seq": 1,
+  "roll": 0.0,
+  "pitch": 0.0,
+  "yaw": 0.0,
+  "throttle": 0.0
+}
+```
+
+Bounds enforced by the current parser:
+
+| Field | Accepted range |
+|---|---:|
+| `seq` | Unsigned 32-bit sequence number |
+| `roll` | -1.0 to +1.0 |
+| `pitch` | -1.0 to +1.0 |
+| `yaw` | -1.0 to +1.0 |
+| `throttle` | 0.0 to 1.0 |
+
+The parser rejects missing/invalid fields, non-finite values, out-of-range values, and duplicate or older sequence numbers.
+
+**Current response:** `command_rejected` with reason `FC_NOT_CONFIGURED_CONTROL_LOCKED`. This is intentional. A validly shaped message is not an accepted flight command.
+
+### 3.3 Arm and disarm requests
+
+The frontend keeps these buttons disabled. If such a message is manually sent, the ESP32 responds with:
+
+```json
+{"type":"command_rejected","reason":"FC_NOT_CONFIGURED_CONTROL_LOCKED"}
+```
+
+No arming or disarming action is performed.
+
+## 4. ESP32-to-Browser Telemetry
+
+The ESP32 broadcasts a telemetry JSON object periodically while the WebSocket connection is active. The current payload includes:
+
+- ESP32 uptime and number of connected Wi-Fi clients.
+- Whether a recent pilot-input test message was received.
+- FC configuration/connection placeholder state and control-lock status.
+- External MPU6050 accelerometer, gyroscope, temperature, and validity.
+- External ultrasonic distance and validity.
+- Sensor-health flags and last sensor-update time.
+
+A missing or invalid sensor reading must be interpreted as unavailable, not as a real zero measurement.
+
+## 5. Error Responses
+
+| Reason | Meaning |
+|---|---|
+| `INVALID_MESSAGE_LENGTH` | Empty or oversized frame |
+| `INVALID_JSON` | JSON parsing failed |
+| `MISSING_OR_INVALID_FIELDS` | Required pilot-input field missing or wrong type |
+| `VALUE_OUT_OF_RANGE` | A control value is outside its allowed numeric range |
+| `DUPLICATE_OR_OLD_SEQUENCE` | Sequence number is not newer |
+| `FC_NOT_CONFIGURED_CONTROL_LOCKED` | Message parsed but no flight command is permitted |
+| `UNKNOWN_MESSAGE_TYPE` | Unsupported message type |
+
+## 6. Safety and Versioning
+
+- This protocol is currently for UI, telemetry, and parser testing.
+- It is not a flight-ready control protocol.
+- Do not add FC forwarding until the exact FC, firmware, supported external-control mechanism, wiring, and failsafe behavior are verified.
+- Future protocol changes must include versioning, session ownership, authentication, freshness handling, and explicit control-source arbitration.
+- The ESP32 must never maintain an FC heartbeat that conceals loss of the phone pilot link.
+- The FC must retain independent flight-critical failsafe responsibility.
+
+---
+
+**Project:** AeroHero-UAV  
+**Document:** Web GCS Message Protocol  
+**Version:** 0.1  
+**Status:** Initial test protocol; flight-control integration locked
