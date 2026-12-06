@@ -54,7 +54,7 @@ Holybro Kakute H7 V2 is the first compact-racing candidate to evaluate. ArduPilo
 
 ## Verification status
 
-A previous CI run passed the host-side mapping tests, ESP32 firmware compilation and LittleFS build at commit `5128cfcc194fdb03fc86bb5bd779ed788c264213`. Subsequent keepalive, Web UI and CI-check changes are newer and must pass the current GitHub Actions run before being considered verified.
+GitHub Actions passed Web GCS JavaScript syntax validation, Python test/SITL-script syntax checks, host-side mapping unit tests, ESP32 firmware compilation and LittleFS build at commit `3f73b1d81bb0a6053daa12a53dd6aa7862a09001`, including the receive-only MAVLink parser and telemetry JSON path. Subsequent telemetry freshness, UI reset and documentation changes are newer and must pass the latest GitHub Actions run before being considered verified.
 
 ## Remaining engineering work
 
