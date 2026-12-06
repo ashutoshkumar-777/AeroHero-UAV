@@ -1,0 +1,196 @@
+# AeroHero-UAV — ESP32 Firmware Communication Architecture
+
+## 1. Purpose and Status
+
+This document defines the planned software boundary between the smartphone Web Ground Control Station (Web GCS), the ESP32 companion controller, and the dedicated flight controller (FC).
+
+It is a design specification, not evidence of an implemented or flight-tested control system. The FC model, firmware version, supported protocol, command rates, timeouts, and failsafe actions remain to be selected and verified.
+
+## 2. System Responsibilities
+
+The planned communication path is:
+
+`Phone browser ⇄ Wi-Fi / WebSocket ⇄ ESP32 ⇄ verified FC interface ⇄ Flight Controller`
+
+The responsibilities are deliberately separated:
+
+- **Phone Web GCS:** pilot interface and display of connection state and telemetry.
+- **ESP32:** web communication, command parsing and validation, freshness monitoring, external sensor acquisition, and telemetry bridging.
+- **Flight controller:** flight estimation, stabilization, arming checks, configured failsafe actions, motor mixing, and motor outputs.
+- **ESCs and motors:** propulsion, commanded by the FC through its supported outputs.
+
+The ESP32 must not directly drive motors, generate motor outputs, or replace the FC's flight-control functions.
+
+## 3. Logical Communication Channels
+
+| Channel | Direction | Purpose |
+|---|---|---|
+| Web GCS session | Phone ⇄ ESP32 | Session and connection state |
+| Pilot-input messages | Phone → ESP32 | Validated pilot requests |
+| GCS telemetry | ESP32 → Phone | FC telemetry, external sensors, diagnostics |
+| FC command interface | ESP32 → FC | Only commands supported by selected FC |
+| FC telemetry interface | FC → ESP32 | FC status and available telemetry |
+
+The phone-to-ESP32 link is planned to use Wi-Fi and WebSocket for continuous communication. HTTP may serve the web interface and configuration endpoints. The FC interface is intentionally unspecified until the exact FC hardware and firmware are selected.
+
+MAVLink over UART is a candidate only if the selected FC and firmware support the required control and telemetry functions. It is not yet a finalized design decision.
+
+## 4. Phone Message Validation
+
+Every phone-originated message must be treated as untrusted input, even when it arrives over the expected Wi-Fi network.
+
+Before forwarding a pilot request, the ESP32 should:
+
+1. Verify that the intended GCS session is active.
+2. Parse the message using a defined schema.
+3. Reject malformed, incomplete, oversized, or unknown message types.
+4. Reject NaN, infinity, and values outside the configured limits.
+5. Confirm that the requested function is supported by the selected FC interface.
+6. Check message sequence and freshness.
+7. Check that the GCS control link and FC link are both in an acceptable state.
+8. Apply the active control-source policy.
+9. Forward only the validated request.
+10. Report rejection or communication status to the GCS.
+
+The exact schema, value limits, update rates, and allowed modes must be derived from the selected FC documentation and verified configuration. They must not be guessed before hardware selection.
+
+### 4.1 Message Ordering and Freshness
+
+The planned protocol should include a monotonically increasing sequence number for pilot-input messages.
+
+The ESP32 should use its own local receive time to determine how recently a valid message arrived. A phone timestamp may be useful for diagnostics, but must not be the sole freshness check because phone clocks can be inaccurate.
+
+The implementation must reject duplicate, out-of-order, and expired commands. It must not continue forwarding an old joystick or throttle value as though it were fresh pilot input.
+
+The final timeout must be selected and validated for the actual control protocol, FC firmware, and test setup.
+
+## 5. Separate Link-Health States
+
+The ESP32 must track the phone link and FC link separately. A healthy FC serial connection does not prove that the phone pilot is connected; a connected phone does not prove that the FC is responding.
+
+The minimum conceptual states are:
+
+- **GCS disconnected:** no active phone session.
+- **GCS connected, no fresh input:** session exists but pilot-input freshness requirement is not met.
+- **GCS active:** session is active and valid pilot input is arriving within the configured freshness limit.
+- **FC disconnected:** expected FC communication is unavailable or timed out.
+- **FC connected:** expected FC communication is available and valid.
+- **Control unavailable:** any required link or safety condition is not satisfied.
+
+The implementation should expose these states clearly to the Web GCS. A single generic “connected” indicator is insufficient.
+
+## 6. Phone Disconnect and Heartbeat Rules
+
+A phone link can fail because of Wi-Fi interference, browser suspension, phone shutdown, or loss of network connectivity.
+
+When the phone session closes or valid pilot input expires, the ESP32 must:
+
+- Mark the GCS pilot link unavailable.
+- Stop forwarding stale pilot commands.
+- Discard queued commands that are no longer fresh.
+- Avoid automatically substituting a previously stored throttle or joystick value.
+- Avoid automatically arming or restoring control on reconnection.
+- Ensure the FC can detect loss of the required GCS/pilot input.
+
+**Critical requirement:** If the selected FC uses a heartbeat or GCS failsafe, the ESP32 must not continue sending a healthy pilot/GCS heartbeat after the phone link is lost or pilot input has expired. A companion process that keeps a heartbeat alive can accidentally conceal the loss of the actual pilot.
+
+The FC's independent failsafe must be configured and tested using the selected firmware's documented procedure. Its timeout and action depend on the final FC and control architecture; this document does not prescribe a universal value.
+
+The ESP32's link monitor is not a replacement for the FC failsafe.
+
+## 7. FC Communication Loss
+
+If communication between ESP32 and FC is lost:
+
+- Mark FC telemetry unavailable or stale.
+- Stop forwarding commands and report the link fault.
+- Do not claim a command was accepted or executed merely because it was sent.
+- Do not automatically arm or restore control after reconnection.
+- Keep the FC's own safety mechanisms operational.
+
+The final implementation must define how FC message validity, timeout, and recovery are detected using the selected protocol. It must also test that a restarted ESP32 cannot accidentally restore an old command stream.
+
+## 8. Arming, Disarming, and Control Source
+
+Arming and mode changes are high-consequence requests.
+
+- The ESP32 may forward only documented FC-supported requests.
+- The FC must enforce its own arming checks.
+- A WebSocket acknowledgement is not proof that the FC accepted or executed a request.
+- A disarm request should be forwarded promptly when supported, but a phone-based emergency disarm request is not a substitute for an independent failsafe.
+- Reconnection must not auto-arm or replay previous pilot inputs.
+- Only one pilot-control source may be active at a time unless a deliberate source-arbitration design has been implemented and validated.
+
+An arranged RC transmitter/receiver may be used for the initial baseline tests. The smartphone Web GCS remains the planned primary interface. The exact RC-to-GCS transition and source-selection method must be decided after FC selection.
+
+## 9. Telemetry Path
+
+The ESP32 may send the phone only telemetry that it actually receives and can identify.
+
+Potential data includes:
+
+- FC connection and system status.
+- Supported attitude, altitude, mode, and battery data.
+- External MPU6050 measurements.
+- External ultrasonic measurements.
+- Sensor validity and diagnostics.
+- GCS and FC communication health.
+
+Data should include validity or freshness information where appropriate. Missing or stale measurements must not be presented as current valid readings.
+
+The Web GCS should separately show:
+- Phone-to-ESP32 session state.
+- ESP32-to-FC communication state.
+- Freshness/availability of telemetry.
+- Active pilot-control source, when known.
+
+## 10. Network and Application Security
+
+The control interface is intended for controlled local testing, not unrestricted public internet exposure.
+
+- Do not expose the drone control endpoint to the public internet.
+- Do not hard-code reusable credentials or tokens in source code.
+- Restrict control access to the intended pilot session and network.
+- Validate all incoming commands regardless of their apparent origin.
+- Reject unexpected message types and oversized payloads.
+- Do not log credentials or secrets.
+- Define session authentication and access protection before enabling real control commands.
+
+A Wi-Fi password alone does not replace application-level validation and flight-controller safety checks.
+
+## 11. Planned Verification Sequence
+
+All initial integration and motor-command tests must be performed with propellers removed.
+
+1. Test phone-to-ESP32 connection and session-state reporting without FC control.
+2. Test message parsing, type/range checks, sequence handling, and stale-message rejection.
+3. Test browser suspension, phone shutdown, Wi-Fi loss, and reconnect behavior.
+4. Verify that old commands are discarded and reconnection cannot auto-arm.
+5. Test ESP32 restart and FC communication loss.
+6. Select the FC and verify its exact firmware and documented control/telemetry interface.
+7. Implement the FC protocol adapter and verify telemetry parsing.
+8. Verify that the ESP32 cannot mask loss of the phone pilot link through an FC heartbeat.
+9. Test the FC's independent failsafe using its documented procedure.
+10. Validate the end-to-end system in simulation and propeller-off bench tests before considering controlled flight evaluation.
+
+A connected web page, successful serial transmission, or received heartbeat alone does not demonstrate that the control path is safe.
+
+## 12. Implementation Status
+
+| Item | Status |
+|---|---|
+| Sensor acquisition and diagnostics | Source modules present; full build/hardware verification pending |
+| Web GCS server | Not implemented |
+| Phone message schema and parser | Not implemented |
+| Command validation and freshness monitor | Not implemented |
+| Separate GCS/FC link-state monitor | Not implemented |
+| FC protocol adapter | Pending FC and firmware selection |
+| Telemetry bridge | Not implemented |
+| End-to-end control validation | Pending |
+
+---
+
+**Project:** AeroHero-UAV  
+**Document:** ESP32 Firmware Communication Architecture  
+**Version:** 1.0  
+**Status:** Design specification; implementation and validation pending
