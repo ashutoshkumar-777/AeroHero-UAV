@@ -31,9 +31,9 @@ The ESP32 must not directly drive motors, generate motor outputs, or replace the
 | FC command interface | ESP32 → FC | Only commands supported by selected FC |
 | FC telemetry interface | FC → ESP32 | FC status and available telemetry |
 
-The phone-to-ESP32 link is planned to use Wi-Fi and WebSocket for continuous communication. HTTP may serve the web interface and configuration endpoints. The FC interface is intentionally unspecified until the exact FC hardware and firmware are selected.
+The phone-to-ESP32 link is planned to use Wi-Fi and WebSocket for continuous communication. HTTP may serve the web interface and configuration endpoints. ArduPilot Copter is the selected flight firmware. The exact flight-controller board, UART pinout, baud rate, system IDs and failsafe parameters remain to be verified before the MAVLink adapter is enabled.
 
-MAVLink over UART is a candidate only if the selected FC and firmware support the required control and telemetry functions. It is not yet a finalized design decision.
+MAVLink over UART is the selected integration protocol for ArduPilot Copter. The planned pilot-input message is `MANUAL_CONTROL`; ArduPilot documents the axis mapping and configuration requirements. The ESP32 UART transport and MAVLink parser are not yet implemented, so no flight command is currently sent.
 
 ## 4. Phone Message Validation
 
@@ -60,7 +60,7 @@ The planned protocol should include a monotonically increasing sequence number f
 
 The ESP32 should use its own local receive time to determine how recently a valid message arrived. A phone timestamp may be useful for diagnostics, but must not be the sole freshness check because phone clocks can be inaccurate.
 
-The implementation must reject duplicate, out-of-order, and expired commands. It must not continue forwarding an old joystick or throttle value as though it were fresh pilot input.
+The current implementation enforces one active browser pilot session, rejects duplicate/out-of-order sequence numbers, and reports pilot-input freshness. It still rejects all pilot commands because the FC adapter is locked. The implementation must reject expired commands. It must not continue forwarding an old joystick or throttle value as though it were fresh pilot input.
 
 The final timeout must be selected and validated for the actual control protocol, FC firmware, and test setup.
 
@@ -185,13 +185,13 @@ A connected web page, successful serial transmission, or received heartbeat alon
 | WebSocket message parser and range/sequence checks | Initial implementation committed; test coverage pending |
 | Sensor telemetry serialization | Initial implementation committed; hardware test pending |
 | Phone/FC link monitoring | Partial; no FC link exists until adapter selection |
-| FC protocol adapter | Locked stub; pending FC and firmware selection |
-| End-to-end flight-control forwarding | Not implemented and intentionally disabled |
+| FC protocol adapter | Locked stub; ArduPilot selected, exact board/UART configuration pending |
+| End-to-end flight-control forwarding | Not implemented and intentionally disabled |\n| Single active browser pilot session | Implemented in WebSocket backend |\n| ArduPilot MANUAL_CONTROL host mapping tests | Implemented; CI test pending |
 | Build and hardware validation | CI build running; physical tests pending |
 
 ---
 
 **Project:** AeroHero-UAV  
 **Document:** ESP32 Firmware Communication Architecture  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Design specification with initial Web GCS implementation; FC integration and hardware validation pending
