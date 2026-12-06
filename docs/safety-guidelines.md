@@ -299,6 +299,8 @@ ArduPilot Copter is the selected flight firmware. When the smartphone GCS is the
 
 - Review the official ArduPilot Copter GCS failsafe documentation before configuring the aircraft.
 - Review `FS_GCS_ENABLE`, `FS_GCS_TIMEOUT`, and `FS_OPTIONS` in the exact firmware version's parameter documentation. Do not copy generic parameter values without evaluating the airframe, flight modes, GPS availability, test area, and intended loss-of-link behavior.
+- Verify `MAV_GCS_SYSID` and `MAV_OPTIONS`. If the GCS source-ID filter is enabled, the ESP32 MAVLink sender system ID must be inside the configured accepted range.
+- If an RC backup is connected, test the documented MAVLink-input precedence and `RC_OVERRIDE_TIME` fallback. Evaluate the ArduPilot RC Override Enable auxiliary function as a deliberate pilot-takeover mechanism. Do not assume takeover works until tested with the selected receiver, firmware and switch configuration.
 - The ESP32 must not continue transmitting a healthy MAVLink GCS heartbeat after the phone pilot link is lost. Otherwise, the autopilot may not recognize loss of the actual pilot-control link.
 - Stop forwarding stale joystick/throttle inputs, require a fresh control session after reconnection, and never auto-arm or replay the previous command.
 - Verify the chosen failsafe action in ArduPilot SITL first, then repeat communication-loss tests with propellers removed.
@@ -308,3 +310,5 @@ ArduPilot Copter is the selected flight firmware. When the smartphone GCS is the
 Official references:
 - https://ardupilot.org/copter/docs/common-gcs-only-operation.html
 - https://ardupilot.org/copter/docs/parameters.html
+- https://ardupilot.org/dev/docs/mavlink-rcinput.html
+- https://ardupilot.org/dev/docs/mavlink-basics.html
