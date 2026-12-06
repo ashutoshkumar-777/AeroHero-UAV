@@ -1,0 +1,68 @@
+# AeroHero-UAV — Engineering Status
+
+**Project goal:** Build an engineering-focused racing quadcopter whose primary intended pilot interface is a custom smartphone Web Ground Control Station (Web GCS).
+
+## Locked architecture decisions
+
+- Flight firmware: ArduPilot Copter.
+- Phone interface: mobile browser Web GCS.
+- Companion controller: ESP32.
+- Planned FC link: MAVLink over UART.
+- Planned pilot-input message: MAVLink MANUAL_CONTROL, subject to SITL and board-specific validation.
+- Flight controller owns stabilization, arming checks, failsafes, motor mixing and ESC outputs.
+- ESP32 is a companion bridge and sensor controller; it must never generate motor outputs.
+- An arranged RC transmitter/receiver is for initial baseline tests and backup during early evaluation, not a replacement for the smartphone-control project objective.
+- No fixed ₹7,000–₹8,000 budget cap remains. Select safe, compatible hardware first.
+
+## Software currently in the repository
+
+| Area | Current state |
+|---|---|
+| Project architecture and engineering documentation | Implemented |
+| ESP32 sensor acquisition foundation | Implemented; hardware validation pending |
+| ESP32 Wi-Fi access point and HTTP server | Implemented |
+| LittleFS-hosted mobile Web GCS | Implemented |
+| WebSocket telemetry and JSON parser | Implemented |
+| Single active browser pilot session | Implemented |
+| Browser keepalive and ESP32 session expiry | Implemented; hardware test pending |
+| Pilot input bounds and sequence checks | Implemented |
+| ArduPilot MANUAL_CONTROL host-side mapping reference | Implemented |
+| Host-side pilot-input unit tests | Implemented |
+| Web GCS JavaScript syntax check in CI | Added; current workflow pending |
+| ESP32 MAVLink UART transport | Not implemented |
+| MAVLink FC telemetry decoder | Not implemented |
+| Flight-controller command forwarding | Deliberately locked |
+| Arm/disarm and mode commands | Deliberately locked |
+| ArduPilot SITL end-to-end validation | Not completed |
+| Physical FC, ESC, motor and sensor validation | Not completed |
+
+## Flight-controller candidate evaluation
+
+Holybro Kakute H7 V2 is the first compact-racing candidate to evaluate. ArduPilot documents its STM32H743 processor, BMI270 IMU, BMP280 barometer, 2S–8S input, eight motor-capable PWM outputs and six UARTs. Pixhawk 6C Mini is the alternative if Pixhawk-class redundancy and vibration isolation are prioritized over compactness.
+
+**Neither board is marked as finally selected or purchased.** The X-frame wheelbase, mounting pattern, ESC, battery, and actual board availability must be confirmed before final selection.
+
+## Safety locks
+
+- No FC control command is transmitted by the current firmware.
+- The ESP32 must not send an FC GCS heartbeat after the phone pilot session expires.
+- The browser sends a session ping every second; the ESP32 expires the session after 3.5 seconds without a ping.
+- The 500 ms phone-input freshness field is a UI diagnostic, not a flight failsafe.
+- No flight command forwarding, arming, or disarming until the exact FC board, firmware, UART wiring/logic levels, MAVLink IDs, control-source arbitration and failsafe configuration have been reviewed and tested.
+- Keep propellers removed during all initial electronics and command-path bench tests.
+
+## Verification status
+
+A previous CI run passed the host-side mapping tests, ESP32 firmware compilation and LittleFS build at commit `5128cfcc194fdb03fc86bb5bd779ed788c264213`. Subsequent keepalive, Web UI and CI-check changes are newer and must pass the current GitHub Actions run before being considered verified.
+
+## Remaining engineering work
+
+1. Confirm the frame size and FC mounting pattern; then finalize the flight-controller board.
+2. Record exact FC hardware revision, ArduPilot firmware target, UART port, connector pinout, voltage levels and baud rate.
+3. Implement a MAVLink transport and telemetry decoder behind a default-disabled safety gate.
+4. Run ArduPilot Copter SITL tests for telemetry, MANUAL_CONTROL acceptance, axis direction, link loss and failsafe recovery.
+5. Test ESP32 ↔ FC UART telemetry with propellers removed.
+6. Verify control-source arbitration, arming checks and all failsafes on the actual hardware.
+7. Perform controlled flight evaluation with an experienced pilot and an independent backup control path.
+
+**Repository software completion is not the same as a flight-ready aircraft.** The final physical test stages require the actual hardware and cannot be certified from GitHub alone.
