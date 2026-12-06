@@ -5,7 +5,7 @@
 
 This document defines the technical requirements and selection criteria for the major components of AeroHero-UAV.
 
-The objective is to select components that provide suitable performance, reliability, compatibility, and safety within the project budget.
+The objective is to select components that provide suitable performance, reliability, compatibility, and safety without imposing the previous ₹7,000–₹8,000 planning cap. Safety, compatibility, reliability and performance take priority.
 
 No component should be purchased until its compatibility with the complete system has been checked.
 
@@ -124,7 +124,7 @@ The exact firmware protocol and command pathway must be verified from official d
 
 ### Firmware Candidates and Control-Link Decision
 
-#### 1. ArduPilot Copter — Leading Candidate
+#### 1. ArduPilot Copter — Selected
 
 **Decision: ArduPilot Copter is selected as the project's flight firmware.** Official ArduPilot documentation describes GCS-only Copter operation as possible, although it generally recommends an RC system as the primary control method. Our phone-based GCS objective remains, with a compatible RC system arranged for baseline testing and available as a backup during early evaluation. See `firmware/esp32/gcs/ARDUPILOT_INTEGRATION.md`.
 
@@ -168,7 +168,7 @@ Smartphone Web GCS
         |
       Motors
 
-The final protocol and hardware compatibility must be verified before implementation.
+The protocol decision is MAVLink over UART, with `MANUAL_CONTROL` as the preferred pilot-input message to validate. The exact UART, message acceptance and failsafe settings still require SITL and board-specific verification.
 
 #### 4. Two-Stage Control Strategy
 
@@ -213,13 +213,13 @@ The final protocol and hardware compatibility must be verified before implementa
 | Item | Current Decision | Status |
 |---|---|---|
 | Flight firmware | ArduPilot Copter | Selected |
-| Flight controller board | Holybro Kakute H7 V2 (preferred compact candidate); Pixhawk 6C Mini alternative | Final board selection pending |
+| Flight controller board | Holybro Kakute H7 V2 recommended for compact racing form factor; Pixhawk 6C Mini alternative for Pixhawk-class redundancy | Final fit/availability verification pending |
 | Smartphone Web GCS | Primary project control interface | Planned |
 | ESP32 communication | MAVLink over UART | Planned; exact UART configuration pending |
 | Arranged RC transmitter and receiver | Initial testing and backup | To be arranged |
 | Pilot input | MAVLink MANUAL_CONTROL preferred for evaluation | Not implemented; SITL validation pending |
 
-**Important:** Do not purchase flight-critical hardware until the complete compatibility, control-input and safety requirements have been checked.
+**Budget decision:** There is no fixed ₹7,000–₹8,000 cap now. Select hardware based on compatibility, safety and performance.\n\n**Board recommendation:** Holybro Kakute H7 V2 is the compact-racing candidate to evaluate first: ArduPilot documents an STM32H743, BMI270 IMU, BMP280 barometer, 2S–8S input, eight motor-capable PWM outputs, and six UARTs. It has no onboard compass, so add one only if the selected navigation setup requires it. Pixhawk 6C Mini offers a more conventional Pixhawk architecture with redundant IMUs and vibration isolation, but its form factor and port layout must be checked against the racing frame. The exact frame and mounting pattern are not yet selected, so neither board is marked as purchased or physically finalized.\n\nOfficial references: https://ardupilot.org/copter/docs/common-holybro-kakuteh7-v2.html and https://ardupilot.org/copter/docs/common-holybro-pixhawk6C.html\n\nDo not purchase flight-critical hardware until the complete compatibility, control-input and safety requirements have been checked.
 
 
 ## 6. LiPo Battery
