@@ -74,6 +74,9 @@ def main():
         print(f"MAV_GCS_SYSID={gcs_sysid:g}; this should match sender system ID 255.")
     if mav_options is not None:
         print(f"MAV_OPTIONS={mav_options:g}; review its GCS source-ID filter.")
+        if (int(mav_options) & 1) and gcs_sysid is not None and int(gcs_sysid) != 255:
+            print("FAIL: MAV_OPTIONS enables GCS ID filtering but MAV_GCS_SYSID is not 255.", file=sys.stderr)
+            return 1
     pitch_channel = int(pitch_channel) if pitch_channel else 2
     if not 1 <= pitch_channel <= 18:
         print("FAIL: RCMAP_PITCH returned an invalid channel.", file=sys.stderr)
