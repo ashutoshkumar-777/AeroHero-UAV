@@ -182,18 +182,20 @@ A connected web page, successful serial transmission, or received heartbeat alon
 | Sensor acquisition and diagnostics | Source modules present; full build/hardware verification pending |
 | Wi-Fi access point and HTTP GCS hosting | Initial implementation committed; hardware test pending |
 | Mobile Web GCS frontend | Initial UI committed; phone-browser test pending |
-| WebSocket message parser and range/sequence checks | Initial implementation committed; test coverage pending |
+| WebSocket message parser and range/sequence checks | Implemented; host-side input mapping tests pass in CI |
 | Sensor telemetry serialization | Initial implementation committed; hardware test pending |
 | Phone/FC link monitoring | Partial; no FC link exists until adapter selection |
 | FC protocol adapter | Locked stub; ArduPilot selected, exact board/UART configuration pending |
 | End-to-end flight-control forwarding | Not implemented and intentionally disabled |
 | Single active browser pilot session | Implemented in WebSocket backend |
-| ArduPilot MANUAL_CONTROL host mapping tests | Implemented; CI test pending |
-| Build and hardware validation | CI build running; physical tests pending |
+| ArduPilot MANUAL_CONTROL host mapping tests | Implemented; CI passed |
+| Web GCS JavaScript syntax validation | Implemented in CI; latest workflow pending |
+| Loopback-only ArduPilot SITL MANUAL_CONTROL test | Harness added; SITL execution pending |
+| Build and hardware validation | Latest firmware build pending; physical tests pending |
 
 ---
 
 **Project:** AeroHero-UAV  
 **Document:** ESP32 Firmware Communication Architecture  
-**Version:** 1.2  
+**Version:** 1.3  
 **Status:** Design specification with initial Web GCS implementation; FC integration and hardware validation pending
