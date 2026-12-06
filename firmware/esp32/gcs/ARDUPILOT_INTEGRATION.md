@@ -111,8 +111,9 @@ Never connect a 5 V UART signal directly to a 3.3 V-only ESP32 pin. Verify the e
 - Verify configured failsafe behavior before any hardware control test.
 
 ### Stage 3 — ESP32 MAVLink transport
-- Add a dedicated UART/MAVLink transport module.
-- Parse heartbeat, system status, attitude, GPS (when available), battery, and flight-mode telemetry.
+- Use the receive-only UART/MAVLink transport and decoder now present in `ardupilot_mavlink.*`.
+- Keep `AEROHERO_ENABLE_FC_MAVLINK_TELEMETRY` disabled until the exact board, UART pins, logic levels and baud rate are confirmed.
+- Validate heartbeat, system status, attitude, global position and battery telemetry after enabling the telemetry-only link.
 - Implement bounded input freshness, session ownership, sequence handling, and explicit command acknowledgements.
 - Keep arm/disarm disabled until the complete safety review and tests pass.
 
@@ -134,10 +135,10 @@ Never connect a 5 V UART signal directly to a 3.3 V-only ESP32 pin. Verify the e
 |---|---|
 | ArduPilot Copter selected as firmware platform | Selected |
 | Exact FC board and revision | Pending |
-| ESP32 web GCS and WebSocket transport | Initial implementation committed |
-| MAVLink UART transport | Not implemented |
-| MAVLink telemetry decoder | Not implemented |
-| MANUAL_CONTROL input adapter | Not implemented; design target |
+| ESP32 web GCS and WebSocket transport | Implemented; phone/hardware test pending |
+| MAVLink UART telemetry transport | Implemented receive-only; compile-time disabled pending board/UART verification |
+| MAVLink heartbeat/attitude/battery/position decoder | Implemented receive-only; hardware verification pending |
+| MANUAL_CONTROL input transmitter | Not implemented; design target and safety-locked |
 | Arming/disarming integration | Locked |
 | ArduPilot failsafe configuration | Not configured or tested |
 | Host-side mapping/unit tests | Implemented; CI passed on previous commit |
