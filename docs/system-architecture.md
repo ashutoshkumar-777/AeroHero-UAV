@@ -309,9 +309,9 @@ These are not assumed to be part of the initial implementation.
 
 ## 9. Architecture Status
 
-**Status:** Conceptual architecture updated; implementation pending.
+**Status:** Architecture and initial ESP32/Web GCS software foundation implemented. ArduPilot Copter is selected; MAVLink FC integration, final board selection, SITL execution and hardware validation remain pending.
 
-The architecture will be revised as hardware selection, communication protocols, wiring, and test results are finalized.
+The architecture will be revised as the exact flight-controller board, UART wiring, control-source arbitration, failsafe parameters and physical test results are finalized.
 
 ---
 
