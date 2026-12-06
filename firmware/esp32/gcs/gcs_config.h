@@ -14,4 +14,11 @@
 #define GCS_PHONE_HEARTBEAT_INTERVAL_MS 1000UL
 #define GCS_PHONE_SESSION_TIMEOUT_MS 3500UL
 
+// Keep FC telemetry disabled until exact board, UART pins and logic levels are verified.
+#define AEROHERO_ENABLE_FC_MAVLINK_TELEMETRY 0
+#define GCS_FC_UART_RX_PIN -1
+#define GCS_FC_UART_TX_PIN -1
+#define GCS_FC_UART_BAUD 115200UL
+#define GCS_FC_SYSTEM_ID 1
+
 #endif
