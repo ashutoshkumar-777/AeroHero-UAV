@@ -66,7 +66,8 @@ The repository will contain:
 - [x] Initial JSON command validation and sensor telemetry serialization
 - [ ] Confirm hardware and component compatibility
 - [ ] Physically test MPU6050 and ultrasonic sensor integration
-- [ ] Select and configure the exact flight controller and firmware
+- [x] Select ArduPilot Copter as the flight firmware
+- [ ] Finalize the exact ArduPilot-supported flight-controller board and hardware revision
 - [ ] Implement and validate the FC communication adapter
 - [ ] Complete the mobile GCS control path with FC-specific failsafe handling
 - [ ] Hardware assembly and power-system validation
@@ -75,9 +76,9 @@ The repository will contain:
 
 ### Mobile GCS software
 
-The initial mobile interface is in [firmware/esp32/web/index.html](firmware/esp32/web/index.html). The ESP32 backend and locked FC adapter are in [firmware/esp32/gcs/](firmware/esp32/gcs/). See the [GCS setup and test guide](firmware/esp32/README.md) and [message protocol](firmware/esp32/gcs/PROTOCOL.md).
+ArduPilot Copter is the selected flight firmware. The integration design, board shortlist, MAVLink pilot-input plan, and failsafe requirements are documented in [ArduPilot integration plan](firmware/esp32/gcs/ARDUPILOT_INTEGRATION.md). The initial mobile interface is in [firmware/esp32/web/index.html](firmware/esp32/web/index.html). The ESP32 backend and locked FC adapter are in [firmware/esp32/gcs/](firmware/esp32/gcs/). See the [GCS setup and test guide](firmware/esp32/README.md) and [message protocol](firmware/esp32/gcs/PROTOCOL.md).
 
-**Current limitation:** The phone interface can connect to the ESP32, exchange test messages, and display external sensor telemetry. Flight commands are deliberately rejected until the exact flight controller, supported protocol, wiring, and independent failsafe behavior are verified. This is not yet a flight-ready mobile remote.
+**Current limitation:** The phone interface can connect to the ESP32, exchange test messages, and display external sensor telemetry. Flight commands are deliberately rejected until the exact ArduPilot-compatible board, UART wiring, MAVLink configuration, control-source arbitration, and independent failsafe behavior are verified. The MAVLink adapter, SITL tests, and hardware validation are still pending. This is not yet a flight-ready mobile remote.
 
 ## ⚠️ Safety
 
