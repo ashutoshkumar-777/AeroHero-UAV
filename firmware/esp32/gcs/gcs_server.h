@@ -7,6 +7,7 @@
 #include "../common/configuration/sensor_data.h"
 #include "../common/diagnostics/sensor_diagnostics.h"
 #include "fc_interface.h"
+#include "gcs_config.h"
 
 class GcsServer {
 public:
@@ -15,8 +16,8 @@ public:
     void updateTelemetry(const SensorData &data, const SensorHealth &health);
 
 private:
-    WebServer httpServer{80};
-    WebSocketsServer websocketServer{81};
+    WebServer httpServer{GCS_HTTP_PORT};
+    WebSocketsServer websocketServer{GCS_WEBSOCKET_PORT};
     FlightControllerInterface flightController;
 
     SensorData latestSensorData;
