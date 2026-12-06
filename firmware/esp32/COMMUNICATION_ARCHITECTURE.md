@@ -90,6 +90,7 @@ When the phone session closes, its keepalive expires, or the 20 Hz pilot-input s
 - Discard queued commands that are no longer fresh.
 - Avoid automatically substituting a previously stored throttle or joystick value.
 - Avoid automatically arming or restoring control on reconnection.
+- Stop sending GCS heartbeat when the 20 Hz pilot-input stream is stale; the 1 Hz browser session ping is not a substitute for fresh pilot input.
 - Ensure the FC can detect loss of the required GCS/pilot input.
 
 **Critical requirement:** If the selected FC uses a heartbeat or GCS failsafe, the ESP32 must not continue sending a healthy pilot/GCS heartbeat after the phone link is lost or pilot input has expired. A companion process that keeps a heartbeat alive can accidentally conceal the loss of the actual pilot.
