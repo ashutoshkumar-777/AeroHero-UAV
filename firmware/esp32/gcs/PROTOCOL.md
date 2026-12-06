@@ -82,6 +82,9 @@ The ESP32 broadcasts a telemetry JSON object periodically while the WebSocket co
 - ESP32 uptime and number of connected Wi-Fi clients.
 - Whether a valid-shaped pilot-input test message arrived within the 500 ms UI freshness window. This is a UI diagnostic only; it is not an FC heartbeat or failsafe indicator. Phone-session liveness is tracked separately through browser pings.
 - FC interface-configuration placeholder state and control-lock status. This field is not a live heartbeat or connection indicator.
+- `mavlink_connected`, which becomes true only when the optional receive-only ArduPilot decoder sees a fresh heartbeat from the configured FC system ID. The UART decoder is compile-time disabled by default until board pins and logic levels are verified.
+- `fc_heartbeat`, `fc_attitude`, `fc_battery`, and `fc_position` objects containing decoded ArduPilot telemetry when available. Each object has a `valid` flag; absent data must not be interpreted as zero.
+- The current decoder is receive-only. It does not transmit GCS heartbeats, MANUAL_CONTROL, arm/disarm or flight-mode commands.
 - External MPU6050 accelerometer, gyroscope, temperature, and validity.
 - External ultrasonic distance and validity.
 - Sensor-health flags and last sensor-update time.
