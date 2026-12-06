@@ -99,7 +99,7 @@ Never connect a 5 V UART signal directly to a 3.3 V-only ESP32 pin. Verify the e
 
 ### Stage 2 — ArduPilot SITL
 - Install and run ArduPilot Copter SITL.
-- Validate MAVLink connection, telemetry parsing, pilot-input axis mapping, mode reporting, and rejection of stale commands in simulation.
+- Run the loopback-only `testing/ardupilot_sitl/sitl_manual_control_test.py` acceptance test to verify that ArduPilot SITL reflects `MANUAL_CONTROL` in `RC_CHANNELS`.\n- Validate MAVLink connection, telemetry parsing, pilot-input axis mapping, mode reporting, and rejection of stale commands in simulation.
 - Exercise GCS disconnect and recovery behavior.
 - Verify configured failsafe behavior before any hardware control test.
 
@@ -133,7 +133,7 @@ Never connect a 5 V UART signal directly to a 3.3 V-only ESP32 pin. Verify the e
 | MANUAL_CONTROL input adapter | Not implemented; design target |
 | Arming/disarming integration | Locked |
 | ArduPilot failsafe configuration | Not configured or tested |
-| SITL validation | Pending |
+| Host-side mapping/unit tests | Implemented; CI passed on previous commit |\n| Loopback-only SITL MANUAL_CONTROL harness | Added; not yet executed against SITL |\n| End-to-end SITL validation | Pending |
 | Hardware validation | Pending |
 | Phone-controlled flight | Not enabled; not flight-ready |
 
