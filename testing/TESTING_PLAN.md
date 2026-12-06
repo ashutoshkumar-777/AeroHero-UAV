@@ -142,6 +142,9 @@ Before any phone-controlled flight:
 - Verify arming checks and emergency procedures.
 - Test communication-loss and recovery behavior.
 - Verify the flight controller's independent failsafe.
+- Run the loopback-only ArduPilot SITL `MANUAL_CONTROL` acceptance test and confirm the configured pitch RC channel changes in `RC_CHANNELS`.
+- Verify GCS heartbeat-loss failsafe behavior and recovery in SITL.
+- Verify MAVLink-input timeout and conventional RC takeover behavior in SITL.
 - Test the complete control pathway in simulation and controlled bench conditions.
 
 Only one pilot-control source should be active at a time unless a properly designed and verified control-arbitration system is implemented.
