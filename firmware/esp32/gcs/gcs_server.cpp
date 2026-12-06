@@ -81,7 +81,7 @@ void GcsServer::handleWebSocketEvent(
             lastPilotSequence = 0;
             lastValidPilotInputMs = 0;
             phonePilotInputFresh = false;
-            sendJson(clientId, "{\"type\":\"hello\",\"control_enabled\":false,\"reason\":\"FC_NOT_CONFIGURED_CONTROL_LOCKED\"}");
+            sendJson(clientId, "{\"type\":\"hello\",\"pilot_session\":true,\"control_enabled\":false,\"reason\":\"FC_NOT_CONFIGURED_CONTROL_LOCKED\"}");
             break;
 
         case WStype_TEXT:
@@ -202,7 +202,7 @@ String GcsServer::buildTelemetryJson() const {
     document["uptime_ms"] = millis();
     document["wifi_clients"] = WiFi.softAPgetStationNum();
     document["phone_session_active"] = pilotSessionActive;
-    document["phone_input_fresh"] = phonePilotInputFresh;
+    document["phone_input_received_recently"] = phonePilotInputFresh;
     document["fc_connected"] = flightController.isConfigured();
     document["control_enabled"] = false;
     document["control_status"] = flightController.status();
