@@ -92,7 +92,7 @@ Expected hardware includes:
 - Sensors
 - Voltage regulation components
 
-Final component selection will depend on compatibility, availability, safety, and project budget.
+Final component selection will prioritize safety, compatibility, reliability, performance and availability. The earlier ₹7,000–₹8,000 budget cap is no longer in force.
 
 
 ### 4.4 Smartphone Ground Control Station
