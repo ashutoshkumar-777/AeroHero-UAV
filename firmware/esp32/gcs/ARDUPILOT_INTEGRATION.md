@@ -35,11 +35,17 @@ ArduPilot's developer documentation describes two MAVLink pilot-input mechanisms
 - `MANUAL_CONTROL`: normalized pitch, roll, thrust, and yaw axes. This is the preferred message to evaluate for the phone joystick because it avoids PWM channel scaling and channel mapping.
 - `RC_CHANNELS_OVERRIDE`: channel-value override. This is an alternative only if the selected firmware, receiver setup, channel mapping, and override timeout are explicitly configured and tested.
 
-ArduPilot's current developer documentation states that MAVLink pilot-input messages are filtered using the sender system ID and the GCS identity configuration. Verify `MAV_GCS_SYSID` and `MAV_OPTIONS` for the selected firmware; if the GCS-ID filter is enabled, the ESP32's MAVLink source system ID must be in the accepted range. Do not guess IDs or parameter values.\n\nArduPilot documents that MAVLink pilot input generally overrides a regular RC input while active, then falls back to the regular RC input after the configured `RC_OVERRIDE_TIME` when MAVLink input stops. It also documents an RC Override Enable auxiliary switch that can let the conventional RC pilot forcibly disable MAVLink overrides. The exact behavior must be tested in SITL and on the selected hardware before relying on RC takeover.\n\nDo not assume that sending a syntactically valid MAVLink packet means the autopilot accepted or acted on it.
+ArduPilot's current developer documentation states that MAVLink pilot-input messages are filtered using the sender system ID and the GCS identity configuration. Verify `MAV_GCS_SYSID` and `MAV_OPTIONS` for the selected firmware; if the GCS-ID filter is enabled, the ESP32's MAVLink source system ID must be in the accepted range. Do not guess IDs or parameter values.
+
+ArduPilot documents that MAVLink pilot input generally overrides a regular RC input while active, then falls back to the regular RC input after the configured `RC_OVERRIDE_TIME` when MAVLink input stops. It also documents an RC Override Enable auxiliary switch that can let the conventional RC pilot forcibly disable MAVLink overrides. The exact behavior must be tested in SITL and on the selected hardware before relying on RC takeover.
+
+Do not assume that sending a syntactically valid MAVLink packet means the autopilot accepted or acted on it.
 
 Axis mapping must be reviewed carefully: MAVLink MANUAL_CONTROL uses x for pitch, y for roll, z for thrust, and r for yaw. The browser UI's roll/pitch convention must be translated deliberately and tested with propellers removed.
 
-Official references:\n- https://ardupilot.org/dev/docs/mavlink-rcinput.html\n- https://ardupilot.org/dev/docs/mavlink-basics.html
+Official references:
+- https://ardupilot.org/dev/docs/mavlink-rcinput.html
+- https://ardupilot.org/dev/docs/mavlink-basics.html
 
 ## 4. Link and failsafe design
 
@@ -99,7 +105,8 @@ Never connect a 5 V UART signal directly to a 3.3 V-only ESP32 pin. Verify the e
 
 ### Stage 2 — ArduPilot SITL
 - Install and run ArduPilot Copter SITL.
-- Run the loopback-only `testing/ardupilot_sitl/sitl_manual_control_test.py` acceptance test to verify that ArduPilot SITL reflects `MANUAL_CONTROL` in `RC_CHANNELS`.\n- Validate MAVLink connection, telemetry parsing, pilot-input axis mapping, mode reporting, and rejection of stale commands in simulation.
+- Run the loopback-only `testing/ardupilot_sitl/sitl_manual_control_test.py` acceptance test to verify that ArduPilot SITL reflects `MANUAL_CONTROL` in `RC_CHANNELS`.
+- Validate MAVLink connection, telemetry parsing, pilot-input axis mapping, mode reporting, and rejection of stale commands in simulation.
 - Exercise GCS disconnect and recovery behavior.
 - Verify configured failsafe behavior before any hardware control test.
 
@@ -133,7 +140,9 @@ Never connect a 5 V UART signal directly to a 3.3 V-only ESP32 pin. Verify the e
 | MANUAL_CONTROL input adapter | Not implemented; design target |
 | Arming/disarming integration | Locked |
 | ArduPilot failsafe configuration | Not configured or tested |
-| Host-side mapping/unit tests | Implemented; CI passed on previous commit |\n| Loopback-only SITL MANUAL_CONTROL harness | Added; not yet executed against SITL |\n| End-to-end SITL validation | Pending |
+| Host-side mapping/unit tests | Implemented; CI passed on previous commit |
+| Loopback-only SITL MANUAL_CONTROL harness | Added; not yet executed against SITL |
+| End-to-end SITL validation | Pending |
 | Hardware validation | Pending |
 | Phone-controlled flight | Not enabled; not flight-ready |
 
