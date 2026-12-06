@@ -70,12 +70,18 @@ void GcsServer::handleWebSocketEvent(
 ) {
     switch (type) {
         case WStype_CONNECTED:
-            // A new browser session starts a new sequence-number stream.
+            // Permit one pilot UI session at a time; reject competing browser tabs.
+            if (pilotSessionActive) {
+                sendJson(clientId, "{\"type\":\"error\",\"reason\":\"PILOT_SESSION_BUSY\"}");
+                break;
+            }
+            pilotSessionActive = true;
+            pilotClientId = clientId;
             havePilotSequence = false;
             lastPilotSequence = 0;
             lastValidPilotInputMs = 0;
             phonePilotInputFresh = false;
-            sendJson(clientId, "{\"type\":\"hello\",\"control_enabled\":false,\"reason\":\"FC_NOT_CONFIGURED\"}");
+            sendJson(clientId, "{\"type\":\"hello\",\"control_enabled\":false,\"reason\":\"FC_NOT_CONFIGURED_CONTROL_LOCKED\"}");
             break;
 
         case WStype_TEXT:
@@ -83,8 +89,13 @@ void GcsServer::handleWebSocketEvent(
             break;
 
         case WStype_DISCONNECTED:
-            // Never send a substitute heartbeat to the FC. No FC heartbeat
-            // implementation exists until the selected protocol is reviewed.
+            if (pilotSessionActive && pilotClientId == clientId) {
+                pilotSessionActive = false;
+                phonePilotInputFresh = false;
+                lastValidPilotInputMs = 0;
+                havePilotSequence = false;
+            }
+            // Never send a substitute heartbeat to the FC after phone loss.
             break;
 
         default:
@@ -93,6 +104,11 @@ void GcsServer::handleWebSocketEvent(
 }
 
 void GcsServer::handleMessage(uint8_t clientId, const uint8_t *payload, size_t length) {
+    if (!pilotSessionActive || pilotClientId != clientId) {
+        sendJson(clientId, "{\"type\":\"error\",\"reason\":\"NO_PILOT_SESSION\"}");
+        return;
+    }
+
     if (payload == nullptr || length == 0 || length > GCS_MAX_MESSAGE_LENGTH) {
         sendJson(clientId, "{\"type\":\"error\",\"reason\":\"INVALID_MESSAGE_LENGTH\"}");
         return;
@@ -184,6 +200,7 @@ String GcsServer::buildTelemetryJson() const {
     document["type"] = "telemetry";
     document["uptime_ms"] = millis();
     document["wifi_clients"] = WiFi.softAPgetStationNum();
+    document["phone_session_active"] = pilotSessionActive;
     document["phone_input_fresh"] = phonePilotInputFresh;
     document["fc_connected"] = flightController.isConfigured();
     document["control_enabled"] = false;
