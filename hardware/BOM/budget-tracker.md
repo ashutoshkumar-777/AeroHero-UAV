@@ -5,30 +5,28 @@
 
 | Parameter | Amount |
 |---|---:|
-| Initial Target Budget | ₹7,000 |
-| Maximum Target Budget | ₹8,000 |
+| Fixed Budget Cap | None currently specified |
+| Selection Priority | Safety, reliability, compatibility and performance |
 | Total Estimated Cost | Pending |
 | Total Actual Cost | ₹0 |
-| Remaining Budget | ₹8,000 |
+| Remaining Budget | To be calculated after component selection |
 
-**Note:** These are planning limits, not confirmed market prices.
+**Project update:** The earlier ₹7,000–₹8,000 planning limit is no longer a constraint. Select suitable, compatible hardware first; verify current Indian prices before purchasing. Do not compromise flight safety to reduce cost.
 
 ## 2. Budget Allocation
 
-The following is a preliminary allocation for planning. Actual prices must be verified before purchasing.
+No fixed category allocation is imposed at this stage. Build the compatible system architecture first, then record verified supplier quotations and actual purchases.
 
-| Category | Budget Allocation |
+| Category | Estimated Cost |
 |---|---:|
-| Frame and Mechanical Parts | ₹800 |
-| Motors | ₹1,600 |
-| ESC | ₹1,000 |
-| Flight Controller | ₹1,200 |
-| Battery and Charging | ₹1,200 |
-| ESP32 and Sensors | ₹500 |
-| Power Management | ₹400 |
-| Wires and Connectors | ₹300 |
-| Spare Parts and Miscellaneous | ₹500 |
-| **Total** | **₹7,500** |
+| Frame and Mechanical Parts | Pending quotation |
+| Motors and Propellers | Pending quotation |
+| ESC and Power Distribution | Pending quotation |
+| Flight Controller and Peripherals | Pending quotation |
+| Battery and Charger | Pending quotation |
+| ESP32 and Sensors | Pending quotation |
+| Wiring, Connectors and Spares | Pending quotation |
+| **Total** | **To be calculated** |
 
 These allocations are provisional and may change after checking component compatibility and Indian market prices.
 
@@ -97,7 +95,7 @@ These allocations are provisional and may change after checking component compat
 
 The total project cost will be calculated after hardware selection and purchase verification.
 
-**Target:** ₹7,000–₹8,000
+**Budget cap:** None currently specified
 
 **Current status:** Planning stage
 
