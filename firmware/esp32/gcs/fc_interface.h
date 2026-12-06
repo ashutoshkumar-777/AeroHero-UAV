@@ -2,6 +2,7 @@
 #define AEROHERO_FC_INTERFACE_H
 
 #include <Arduino.h>
+#include "ardupilot_mavlink.h"
 
 // Safe placeholder for the not-yet-selected flight-controller protocol.
 // This adapter deliberately refuses all flight commands until a specific FC,
@@ -24,10 +25,16 @@ public:
     bool requestArm();
     bool requestDisarm();
 
+    void pollTelemetry();
+    bool telemetryConnected() const;
+    const ArduPilotTelemetry &telemetry() const;
+
     const char *status() const;
 
 private:
     bool configured = false;
+    bool telemetryLinkReady = false;
+    ArduPilotMavlinkTelemetry mavlinkTelemetry;
 };
 
 #endif
