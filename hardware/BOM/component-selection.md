@@ -122,23 +122,100 @@ The selected flight controller and firmware must be checked for:
 
 The exact firmware protocol and command pathway must be verified from official documentation before hardware purchase or implementation.
 
-### Firmware Candidates
+### Firmware Candidates and Control-Link Decision
 
-- Betaflight: Candidate for racing-focused flight control. External control-input compatibility must be verified for the selected version and hardware.
-- ArduPilot: Candidate for evaluating documented MAVLink-based control and telemetry capabilities. Its suitability for the intended racing application must also be evaluated.
+#### 1. ArduPilot Copter — Leading Candidate
 
-These are candidates, not finalized selections.
+ArduPilot Copter is our leading candidate for further evaluation because it provides documented support for:
 
-### Safety Requirements
+- MAVLink-based external pilot inputs.
+- Ground Control Station-based operation.
+- Configurable communication-loss failsafes.
+- Conventional RC receiver input alongside GCS control.
 
-- Flight stabilization and motor outputs must remain under the flight controller.
-- The ESP32 must not directly generate motor-control signals.
-- The flight controller must retain independent failsafe behaviour.
-- Loss of the smartphone Wi-Fi connection must not result in uncontrolled motor operation.
+Its suitability for our racing-drone requirements, selected hardware, and smartphone-based control architecture must still be verified.
+
+#### 2. Betaflight — Comparison Candidate
+
+Betaflight is designed for racing-focused flight control.
+
+However, its documented MSP control configurations have important limitations:
+
+- MSP as the sole receiver is intended for bench or hardware-in-the-loop testing, not normal flight.
+- Its documented flight-oriented MSP override configuration requires a physical RC receiver and pilot switches.
+
+Therefore, it is not currently our preferred candidate for the planned smartphone-control architecture.
+
+#### 3. Planned Control Architecture
+
+Our intended architecture is:
+
+Smartphone Web GCS
+        |
+      Wi-Fi
+        |
+      ESP32
+        |
+   MAVLink over UART
+        |
+ ArduPilot Flight Controller
+        |
+       ESC
+        |
+      Motors
+
+The final protocol and hardware compatibility must be verified before implementation.
+
+#### 4. Two-Stage Control Strategy
+
+**Stage A — Initial RC Testing**
+
+- Arrange a compatible RC transmitter and receiver for initial testing.
+- Verify the flight controller, ESCs, motors, stabilization and failsafe.
+- Establish a reliable baseline before introducing our custom controller.
+- The arranged RC equipment is a testing aid, not the final primary control interface.
+
+**Stage B — Custom Smartphone Web GCS**
+
+- Develop our own mobile-friendly web application.
+- Use a virtual joystick and throttle to provide pilot inputs.
+- Send validated commands through the ESP32 to the flight controller.
+- Display telemetry, battery information and connection status.
+- Implement arming, disarming, supported flight modes and communication-loss handling.
+- Validate the complete control pathway before controlled flight evaluation.
+
+**Final project objective:** The smartphone Web GCS must become the primary pilot-control interface for AeroHero-UAV.
+
+#### 5. Communication-Loss and Failsafe Requirements
+
+- The ESP32 must detect stale smartphone commands and phone disconnection.
+- It must never continue forwarding old joystick or throttle values as valid pilot input.
+- The flight controller must have a separately configured and tested failsafe.
+- ESP32 heartbeat behavior must not hide a disconnected smartphone from the flight controller.
+- The arranged RC system must remain available as a backup during initial web-control evaluation, where compatible.
+- Loss and recovery of both communication paths must be tested.
+- Exact timeout values and failsafe actions must be selected after the hardware and firmware are finalized.
+
+#### 6. Safety Boundaries
+
+- The flight controller remains responsible for stabilization, arming checks, motor mixing and motor outputs.
+- The ESP32 acts as a companion communication bridge and sensor controller.
+- The smartphone GCS must not bypass flight-controller safety checks.
+- Only one pilot-control source should be active at a time unless a properly designed control-arbitration system is implemented.
+- No phone-controlled flight is permitted until simulation, bench validation and failsafe testing are complete.
 
 ### Final Selection Status
 
-**Status:** Pending protocol and hardware compatibility verification.
+| Item | Current Decision | Status |
+|---|---|---|
+| Flight firmware | ArduPilot Copter | Leading candidate |
+| Flight controller board | To be evaluated | Pending |
+| Smartphone Web GCS | Primary project control interface | Planned |
+| ESP32 communication | MAVLink over UART, subject to verification | Pending |
+| Arranged RC transmitter and receiver | Initial testing and backup | To be arranged |
+| Final control protocol | Must match selected hardware and firmware | Pending |
+
+**Important:** Do not purchase flight-critical hardware until the complete compatibility, control-input and safety requirements have been checked.
 
 
 ## 6. LiPo Battery
