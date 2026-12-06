@@ -213,195 +213,25 @@ The protocol decision is MAVLink over UART, with `MANUAL_CONTROL` as the preferr
 | Item | Current Decision | Status |
 |---|---|---|
 | Flight firmware | ArduPilot Copter | Selected |
-| Flight controller board | Holybro Kakute H7 V2 recommended for compact racing form factor; Pixhawk 6C Mini alternative for Pixhawk-class redundancy | Final fit/availability verification pending |
+| Flight controller board | Holybro Kakute H7 V1.5 recommended compact-racing candidate; Pixhawk 6C Mini alternative for Pixhawk-class redundancy | Final frame-fit and revision verification pending |
 | Smartphone Web GCS | Primary project control interface | Planned |
 | ESP32 communication | MAVLink over UART | Planned; exact UART configuration pending |
 | Arranged RC transmitter and receiver | Initial testing and backup | To be arranged |
 | Pilot input | MAVLink MANUAL_CONTROL preferred for evaluation | Not implemented; SITL validation pending |
 
-**Budget decision:** There is no fixed ₹7,000–₹8,000 cap now. Select hardware based on compatibility, safety and performance.\n\n**Board recommendation:** Holybro Kakute H7 V2 is the compact-racing candidate to evaluate first: ArduPilot documents an STM32H743, BMI270 IMU, BMP280 barometer, 2S–8S input, eight motor-capable PWM outputs, and six UARTs. It has no onboard compass, so add one only if the selected navigation setup requires it. Pixhawk 6C Mini offers a more conventional Pixhawk architecture with redundant IMUs and vibration isolation, but its form factor and port layout must be checked against the racing frame. The exact frame and mounting pattern are not yet selected, so neither board is marked as purchased or physically finalized.\n\nOfficial references: https://ardupilot.org/copter/docs/common-holybro-kakuteh7-v2.html and https://ardupilot.org/copter/docs/common-holybro-pixhawk6C.html\n\nDo not purchase flight-critical hardware until the complete compatibility, control-input and safety requirements have been checked.
+**Budget decision:** There is no fixed ₹7,000–₹8,000 cap now. Select hardware based on compatibility, safety and performance.
 
+**Board recommendation:** Holybro Kakute H7 V1.5 is the preferred compact-racing candidate to evaluate first. The current manufacturer specification lists an STM32H743 at 480 MHz, ICM-42688-P IMU, SPA06 barometer, eight motor outputs plus an LED output, six UARTs (UART2 is used internally for Bluetooth), 3S–8S battery input, and a 30.5 × 30.5 mm mounting pattern. The board has no onboard compass; an external compass is available over I2C if the selected navigation setup requires one. Holybro lists an ArduPilot firmware target named `KakuteH7` (4.2.0 and newer). The V2 variant appears out of stock in the Indian listings checked, while V1.5 is listed by Indian distributors; stock and price must be reconfirmed before purchase.
 
-## 6. LiPo Battery
+Pixhawk 6C Mini remains the alternative if Pixhawk-class redundancy and vibration isolation are prioritized over compactness. The exact frame size and mounting pattern are still pending, so this is a recommendation, not a purchase or final fit confirmation.
 
-### Function
+Official references:
+- https://holybro.com/collections/fpv-electronics/products/kakute-h7
+- https://ardupilot.org/copter/docs/common-holybro-kakuteh7.html
+- https://ardupilot.org/copter/docs/common-holybro-pixhawk6C.html
 
-The battery supplies electrical energy to the propulsion and electronic systems.
+India availability snapshots (not a guarantee of current stock):
+- https://shop.vebixautomation.com/categories/holybro-fpv-electronics
+- https://fioparts.com/shop/holybro-pixhawk-flight-controllers
 
-### Selection Criteria
-
-- Cell count
-- Nominal voltage
-- Capacity
-- Discharge rating
-- Connector type
-- Physical dimensions
-- Weight
-- Compatibility with ESC and motors
-
-### Safety Requirements
-
-- Use a compatible balance charger.
-- Verify the manufacturer's charging specifications.
-- Never use swollen or damaged batteries.
-- Check voltage and polarity before connection.
-
-**Status:** Selection pending.
-
-## 7. Propellers
-
-### Function
-
-Propellers convert motor rotation into thrust.
-
-### Selection Criteria
-
-- Diameter
-- Pitch
-- Blade count
-- Material
-- Motor compatibility
-- Frame clearance
-- Correct rotation direction
-
-The propeller selection must match the motor and battery configuration.
-
-**Status:** Selection pending.
-
-## 8. ESP32 Development Board
-
-### Function
-
-The ESP32 acts as a companion embedded controller.
-
-### Selection Criteria
-
-- Wi-Fi support
-- GPIO availability
-- I2C support
-- UART support
-- USB programming interface
-- Power requirements
-- Board dimensions
-
-### Planned Applications
-
-- Sensor interfacing
-- Telemetry
-- Wireless communication
-- Experimental data processing
-
-**Status:** Selection pending.
-
-## 9. MPU6050
-
-### Function
-
-The MPU6050 measures acceleration and angular velocity.
-
-### Selection Criteria
-
-- I2C compatibility
-- Module voltage requirements
-- Sensor condition
-- Mounting options
-- Library compatibility
-
-**Planned Applications:**
-- Sensor testing
-- Calibration
-- Filtering
-- Orientation estimation experiments
-
-**Status:** Available or to be confirmed.
-
-## 10. Ultrasonic Sensor
-
-### Function
-
-The ultrasonic sensor measures distance using ultrasonic sound waves.
-
-### Selection Criteria
-
-- Measurement range
-- Operating voltage
-- Trigger and echo interface
-- Response time
-- Environmental limitations
-
-### Compatibility Warning
-
-Some ultrasonic modules provide a 5 V echo signal. ESP32 GPIO is not 5 V tolerant, so appropriate level shifting or voltage reduction must be used.
-
-**Status:** Available or to be confirmed.
-
-## 11. Buck Converter
-
-### Function
-
-A buck converter reduces a higher DC voltage to a lower regulated DC voltage.
-
-### Selection Criteria
-
-- Input voltage range
-- Output voltage
-- Continuous current capacity
-- Efficiency
-- Thermal performance
-- Output stability
-
-The output voltage must match the requirements of the connected electronics.
-
-**Status:** Selection pending.
-
-## 12. Buzzer and Connectors
-
-### Buzzer
-
-Used for status indication and alerts where supported.
-
-### Connectors and Wires
-
-Selection must consider:
-- Current capacity
-- Wire gauge
-- Connector compatibility
-- Insulation quality
-- Mechanical reliability
-
-**Status:** Selection pending.
-
-## 13. Compatibility Checklist
-
-Before finalizing the hardware:
-
-- [ ] Frame and motor mounting compatibility
-- [ ] Motor and propeller compatibility
-- [ ] Motor and battery compatibility
-- [ ] ESC voltage and current compatibility
-- [ ] Flight controller and ESC protocol compatibility
-- [ ] Flight controller mounting compatibility
-- [ ] Battery and connector compatibility
-- [ ] Regulator voltage and current compatibility
-- [ ] ESP32 and sensor logic-level compatibility
-- [ ] Total weight and thrust suitability
-- [ ] Complete budget verification
-
-## 14. Final Selection Record
-
-| Component | Selected Model | Reason | Status |
-|---|---|---|---|
-| Frame | TBD | Pending comparison | Pending |
-| Motors | TBD | Pending comparison | Pending |
-| ESC | TBD | Pending comparison | Pending |
-| Flight Controller | TBD | Pending comparison | Pending |
-| Battery | TBD | Pending comparison | Pending |
-| Propellers | TBD | Pending comparison | Pending |
-| ESP32 | TBD | Pending confirmation | Pending |
-| Sensors | TBD | Pending confirmation | Pending |
-
----
-
-**Project:** AeroHero-UAV  
-**Document:** Component Selection Guide  
-**Version:** 1.0
+Do not purchase flight-critical hardware until the frame mounting pattern, ESC, power wiring, UART pinout and safety requirements have been checked.
