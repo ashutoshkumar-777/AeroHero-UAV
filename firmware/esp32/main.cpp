@@ -1,57 +1,63 @@
-
 #include <Arduino.h>
 #include <stdio.h>
+#include <WiFi.h>
 
 #include "common/configuration/sensor_config.h"
 #include "common/configuration/sensor_data.h"
-
 #include "common/sensors/sensor_manager.h"
 #include "common/diagnostics/sensor_diagnostics.h"
 #include "common/logging/logger.h"
+#include "gcs/gcs_server.h"
 
 SensorManager sensorManager;
 SensorDiagnostics diagnostics;
-
 SensorData sensorData;
+GcsServer gcsServer;
 
-unsigned long lastSensorUpdate = 0;
+uint32_t lastSensorUpdate = 0;
 
 void setup() {
     Logger::begin(SERIAL_BAUD_RATE);
 
     Logger::info("AeroHero-UAV ESP32 firmware starting");
-    Logger::info("Initializing sensor system...");
+    Logger::info("Initializing external sensor system...");
 
     if (!sensorManager.begin()) {
-        Logger::error("One or more sensors failed to initialize");
+        Logger::warning("One or more external sensors failed to initialize");
     } else {
-        Logger::info("All sensors initialized successfully");
+        Logger::info("External sensors initialized successfully");
     }
+
+    Logger::info("Starting smartphone Web GCS access point...");
+    if (gcsServer.begin()) {
+        String ipAddress = WiFi.softAPIP().toString();
+        Logger::info("Web GCS access point started");
+        Logger::info(ipAddress.c_str());
+        Logger::info("Connect phone to AeroHero-GCS and open http://192.168.4.1");
+    } else {
+        Logger::error("Web GCS access point failed to start");
+    }
+
+    Logger::warning("Flight-control commands are locked until FC hardware and protocol are verified");
 }
 
 void loop() {
-    unsigned long currentTime = millis();
+    gcsServer.loop();
 
-    if (currentTime - lastSensorUpdate >= SENSOR_UPDATE_INTERVAL_MS) {
+    const uint32_t currentTime = millis();
+    if ((uint32_t)(currentTime - lastSensorUpdate) >= SENSOR_UPDATE_INTERVAL_MS) {
         lastSensorUpdate = currentTime;
 
-        bool readSuccess = sensorManager.readAll(sensorData);
-
-        // Record the time of this sensor update.
+        const bool readSuccess = sensorManager.readAll(sensorData);
         sensorData.timestampMs = currentTime;
-
         diagnostics.update(sensorData);
 
-        if (readSuccess) {
-            Logger::info("All sensor readings updated successfully");
-        } else {
-            Logger::warning("One or more sensor readings failed");
+        if (!readSuccess) {
+            Logger::warning("One or more external sensor readings failed");
         }
 
-        // Print MPU6050 data only when its reading is valid.
         if (sensorData.mpu6050.valid) {
             char mpuMessage[180];
-
             snprintf(
                 mpuMessage,
                 sizeof(mpuMessage),
@@ -64,33 +70,24 @@ void loop() {
                 sensorData.mpu6050.gyroscopeZ,
                 sensorData.mpu6050.temperature
             );
-
             Logger::info(mpuMessage);
-        } else {
-            Logger::warning("MPU6050 reading is invalid");
         }
 
-        // Print ultrasonic data only when its reading is valid.
         if (sensorData.ultrasonic.valid) {
             char ultrasonicMessage[80];
-
             snprintf(
                 ultrasonicMessage,
                 sizeof(ultrasonicMessage),
                 "Ultrasonic | Distance: %.2f cm",
                 sensorData.ultrasonic.distanceCm
             );
-
             Logger::info(ultrasonicMessage);
-        } else {
-            Logger::warning("Ultrasonic reading is invalid");
         }
 
-        // Check overall sensor health.
-        SensorHealth health = diagnostics.getHealth();
-
-        if (!health.systemHealthy) {
-            Logger::warning("Sensor system health check failed");
+        if (!diagnostics.getHealth().systemHealthy) {
+            Logger::warning("External sensor system health check failed");
         }
+
+        gcsServer.updateTelemetry(sensorData, diagnostics.getHealth());
     }
 }
