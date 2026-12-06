@@ -3,7 +3,7 @@ Component,Quantity,Category,Specification to Confirm,Estimated Cost (INR),Actual
 Drone Frame,1,Mechanical,Frame size and wheelbase,,,Not Purchased,Select according to racing requirements
 Brushless Motors,4,Propulsion,Motor KV and size,,,Not Purchased,Must match propellers and battery
 ESC,1,Propulsion,4-in-1 or individual ESC and current rating,,,Not Purchased,Must be compatible with motors and battery
-Flight Controller,1,Control,Firmware compatibility and mounting size,,,Not Purchased,Dedicated flight stabilization
+Flight Controller,1,Control,Holybro Kakute H7 V1.5 candidate; ArduPilot target and 30.5x30.5 frame fit to verify,,,Not Purchased,Dedicated flight stabilization; Pixhawk 6C Mini alternative
 LiPo Battery,1,Power,Cell count capacity and discharge rating,,,Not Purchased,Must match ESC and motor requirements
 Propeller Sets,2,Propulsion,Size pitch and rotation direction,,,Not Purchased,Keep spare propellers
 LiPo Balance Charger,1,Power,Compatible cell count and charging current,,,Not Purchased,Required for safe LiPo charging
