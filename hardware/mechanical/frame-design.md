@@ -24,6 +24,12 @@ The frame design should prioritize:
 
 ## 3. Frame Configuration
 
+### Provisional Frame Recommendation
+
+The current recommended baseline is the **TBS Source One V5.1 5-inch X frame**: 226 mm wheelbase, 6 mm arms, approximately 123.5 g frame weight, and 30.5 × 30.5 mm / 20 × 20 mm stack mounting. It is compatible on paper with the 30.5 × 30.5 mm Holybro Kakute H7 V1.5 candidate. This is a provisional engineering recommendation pending user confirmation and a final stack, ESC, battery and propeller clearance check.
+
+India listing: https://fioparts.com/products/tbs-source-one-v5-1-5-inch-frame-kit
+
 The planned configuration is an X-shaped quadcopter.
 
 It consists of:
