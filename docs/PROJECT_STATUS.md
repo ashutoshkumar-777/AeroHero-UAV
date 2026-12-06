@@ -29,7 +29,7 @@
 | ArduPilot MANUAL_CONTROL host-side mapping reference | Implemented |
 | Host-side pilot-input unit tests | Passed in CI at commit `c20d26f` |
 | Loopback-only ArduPilot SITL MANUAL_CONTROL harness | Syntax passed in CI; execution against SITL pending |
-| Web GCS JavaScript syntax check in CI | Passed at commit `c20d26f`; UI reset passed at commit `1b01bb2`; latest Copter-mode display change pending rerun |
+| Web GCS JavaScript syntax check in CI | Passed at commit `c20d26f`; UI reset and Copter-mode display passed in CI at commit `39eff50`; latest BATTERY_STATUS decoder change pending rerun |
 | ESP32 receive-only MAVLink UART telemetry transport | Implemented behind a default-disabled compile-time gate; pins pending |
 | MAVLink heartbeat, attitude, battery and position decoder | Implemented; hardware verification pending |
 | Flight-controller command forwarding | Deliberately locked |
@@ -58,7 +58,7 @@ Holybro Kakute H7 V1.5 is the preferred compact-racing candidate to evaluate. Ho
 
 ## Verification status
 
-GitHub Actions run [47646031085](https://github.com/ashutoshkumar-777/AeroHero-UAV/actions/runs/47646031085) passed Web GCS JavaScript syntax validation, Python test/SITL-script syntax checks, host-side mapping unit tests, ESP32 firmware compilation and LittleFS build at commit `c20d26f7d20cd148ffef7ec1c47fe979b1683180`, including the receive-only MAVLink parser, telemetry JSON and stale-data validity checks. The latest UI reset and Copter-mode display changes are newer and must pass the current GitHub Actions run before being considered verified.
+GitHub Actions run [47646031085](https://github.com/ashutoshkumar-777/AeroHero-UAV/actions/runs/47646031085) passed Web GCS JavaScript syntax validation, Python test/SITL-script syntax checks, host-side mapping unit tests, ESP32 firmware compilation and LittleFS build at commit `c20d26f7d20cd148ffef7ec1c47fe979b1683180`, including the receive-only MAVLink parser, telemetry JSON and stale-data validity checks. The latest BATTERY_STATUS decoder change is newer and must pass the current GitHub Actions run before being considered verified.
 
 ## Remaining engineering work
 
