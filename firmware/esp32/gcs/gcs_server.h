@@ -1,0 +1,41 @@
+#ifndef AEROHERO_GCS_SERVER_H
+#define AEROHERO_GCS_SERVER_H
+
+#include <Arduino.h>
+#include <WebServer.h>
+#include <WebSocketsServer.h>
+#include "../configuration/sensor_data.h"
+#include "../diagnostics/sensor_diagnostics.h"
+#include "fc_interface.h"
+
+class GcsServer {
+public:
+    bool begin();
+    void loop();
+    void updateTelemetry(const SensorData &data, const SensorHealth &health);
+
+private:
+    WebServer httpServer{80};
+    WebSocketsServer websocketServer{81};
+    FlightControllerInterface flightController;
+
+    bool filesystemReady = false;
+    bool accessPointReady = false;
+    uint32_t lastTelemetryBroadcast = 0;
+    uint32_t lastPilotSequence = 0;
+    uint32_t lastValidPilotInputMs = 0;
+    bool havePilotSequence = false;
+    bool phonePilotInputFresh = false;
+
+    static GcsServer *activeInstance;
+    static void onWebSocketEvent(uint8_t clientId, WStype_t type, uint8_t *payload, size_t length);
+    void handleWebSocketEvent(uint8_t clientId, WStype_t type, uint8_t *payload, size_t length);
+    void handleMessage(uint8_t clientId, const uint8_t *payload, size_t length);
+    void sendJson(uint8_t clientId, const String &message);
+    void broadcastTelemetry();
+    String buildTelemetryJson() const;
+    void handleRoot();
+    void handleNotFound();
+};
+
+#endif
