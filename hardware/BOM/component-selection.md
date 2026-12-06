@@ -122,9 +122,9 @@ The selected flight controller and firmware must be checked for:
 
 The exact firmware protocol and command pathway must be verified from official documentation before hardware purchase or implementation.
 
-### Firmware Candidates and Control-Link Decision
+### Selected Flight Firmware and Control-Link Decision
 
-#### 1. ArduPilot Copter — Leading Candidate
+#### 1. ArduPilot Copter — Selected
 
 **Decision: ArduPilot Copter is selected as the project's flight firmware.** Official ArduPilot documentation describes GCS-only Copter operation as possible, although it generally recommends an RC system as the primary control method. Our phone-based GCS objective remains, with a compatible RC system arranged for baseline testing and available as a backup during early evaluation. See `firmware/esp32/gcs/ARDUPILOT_INTEGRATION.md`.
 
@@ -139,9 +139,7 @@ Its suitability for our racing-drone requirements, selected hardware, and smartp
 
 #### 2. Betaflight — Not Selected
 
-ArduPilot Copter is the selected firmware platform. Betaflight remains only a comparison reference in the project's design history.
-
-Betaflight is designed for racing-focused flight control.
+Betaflight is designed for racing-focused flight control, but remains only a comparison reference in this project's design history.
 
 However, its documented MSP control configurations have important limitations:
 
