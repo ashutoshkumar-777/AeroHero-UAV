@@ -3,19 +3,25 @@
 
 ### Engineering an Intelligent Racing Drone
 
+
 AeroHero-UAV is an engineering-focused racing drone project aimed at developing a compact, responsive, and reliable unmanned aerial vehicle (UAV).
 
-The project explores drone hardware, embedded systems, sensor integration, flight control, wireless communication, and a mobile-friendly Ground Control Station (GCS).
+The project combines drone hardware, embedded systems, sensor integration, dedicated flight control, wireless communication, and a custom smartphone-based web Ground Control Station (GCS).
+
+A key objective is to develop a web-based interface that allows a pilot to send validated control inputs and monitor available drone telemetry using a smartphone browser.
 
 ## 🎯 Project Objectives
 
-- Develop a functional racing drone.
-- Integrate sensors for attitude and environmental measurements.
-- Explore embedded programming using ESP32.
-- Understand flight controller configuration and stabilization.
-- Develop a mobile-friendly ground control interface.
-- Implement wireless telemetry and communication.
-- Test and validate the system through simulations and controlled experiments.
+
+- Develop a functional engineering-focused racing drone.
+- Integrate external sensors for supplementary measurements and experiments.
+- Develop ESP32-based embedded firmware.
+- Use a dedicated flight controller for stabilization and motor control.
+- Build a custom smartphone-accessible web Ground Control Station.
+- Enable validated pilot-input communication through the ESP32 and a compatible flight-controller interface.
+- Implement wireless telemetry and communication monitoring.
+- Validate the system through simulation, bench testing, and controlled experiments.
+
 
 ## 🧩 System Overview
 
