@@ -35,6 +35,16 @@ void GcsServer::loop() {
     websocketServer.loop();
 
     const uint32_t now = millis();
+    if (pilotSessionActive && lastPhoneHeartbeatMs != 0 &&
+        (uint32_t)(now - lastPhoneHeartbeatMs) > GCS_PHONE_SESSION_TIMEOUT_MS) {
+        sendJson(pilotClientId, "{\"type\":\"error\",\"reason\":\"PILOT_SESSION_EXPIRED\"}");
+        pilotSessionActive = false;
+        phonePilotInputFresh = false;
+        lastValidPilotInputMs = 0;
+        lastPhoneHeartbeatMs = 0;
+        havePilotSequence = false;
+    }
+
     phonePilotInputFresh =
         lastValidPilotInputMs != 0 &&
         (uint32_t)(now - lastValidPilotInputMs) <= GCS_PILOT_INPUT_FRESHNESS_MS;
@@ -80,6 +90,7 @@ void GcsServer::handleWebSocketEvent(
             havePilotSequence = false;
             lastPilotSequence = 0;
             lastValidPilotInputMs = 0;
+            lastPhoneHeartbeatMs = millis();
             phonePilotInputFresh = false;
             sendJson(clientId, "{\"type\":\"hello\",\"pilot_session\":true,\"control_enabled\":false,\"reason\":\"FC_NOT_CONFIGURED_CONTROL_LOCKED\"}");
             break;
@@ -93,6 +104,7 @@ void GcsServer::handleWebSocketEvent(
                 pilotSessionActive = false;
                 phonePilotInputFresh = false;
                 lastValidPilotInputMs = 0;
+                lastPhoneHeartbeatMs = 0;
                 havePilotSequence = false;
             }
             // Never send a substitute heartbeat to the FC after phone loss.
@@ -123,6 +135,7 @@ void GcsServer::handleMessage(uint8_t clientId, const uint8_t *payload, size_t l
 
     const char *messageType = document["type"] | "";
     if (strcmp(messageType, "ping") == 0) {
+        lastPhoneHeartbeatMs = millis();
         sendJson(clientId, "{\"type\":\"pong\"}");
         return;
     }
