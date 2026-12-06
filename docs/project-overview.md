@@ -27,15 +27,19 @@ AeroHero-UAV aims to explore these areas through a structured, documented develo
 
 ## 3. Project Objectives
 
+
 ### Primary Objectives
 
-1. Develop a functional racing drone.
-2. Understand drone architecture and flight-control systems.
-3. Integrate an ESP32-based embedded subsystem.
-4. Perform sensor experiments using MPU6050 and ultrasonic sensors.
-5. Develop a ground control interface for monitoring.
-6. Establish reliable telemetry communication.
-7. Validate individual subsystems before integration.
+1. Develop a functional engineering-focused racing drone.
+2. Understand drone architecture and dedicated flight-control systems.
+3. Integrate an ESP32-based companion subsystem.
+4. Perform external sensor experiments using MPU6050 and ultrasonic sensors.
+5. Develop a custom, smartphone-accessible web Ground Control Station (GCS).
+6. Enable validated smartphone pilot-input requests through the ESP32 and a compatible flight-controller interface.
+7. Establish wireless telemetry communication between the drone and the GCS.
+8. Implement connection monitoring, command validation, and communication-loss safety mechanisms.
+9. Validate individual subsystems through simulation and controlled testing before integration.
+
 
 ### Learning Objectives
 
@@ -90,17 +94,29 @@ Expected hardware includes:
 
 Final component selection will depend on compatibility, availability, safety, and project budget.
 
-### 4.4 Ground Control Station
 
-A mobile-friendly web interface is planned for:
-- Monitoring sensor readings
-- Displaying telemetry
-- Showing connection status
-- Displaying battery information when available
-- Recording system data
-- Monitoring flight-controller status where supported
+### 4.4 Smartphone Ground Control Station
 
-Initial development will focus on monitoring rather than direct flight control.
+A custom, mobile-friendly web application will serve as the primary Ground Control Station (GCS).
+
+The application will be accessible through a smartphone browser and is intended to provide both monitoring and pilot-input functionality.
+
+Planned capabilities:
+
+- Virtual joystick and throttle controls
+- Wireless connection to the ESP32
+- Validated pilot-input requests forwarded through a compatible flight-controller interface
+- Arming and disarming requests
+- Supported flight-mode selection
+- Live telemetry and external sensor readings
+- Battery and connection-status display where supported
+- Emergency disarm request
+- Data logging and diagnostics
+
+The ESP32 will handle wireless communication and command forwarding. A dedicated flight controller will remain responsible for flight stabilization, motor mixing, and motor outputs.
+
+The project aims to avoid purchasing a dedicated RC transmitter. However, smartphone-based control must be validated for communication reliability, safety, and compatibility with the event's rules before racing use.
+
 
 ## 5. Development Methodology
 
