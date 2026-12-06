@@ -54,7 +54,7 @@ The repository will contain:
 - `firmware/esp32/` – ESP32 firmware and companion-system code
 - `firmware/esp32/web/` – Smartphone Web GCS frontend
 - `firmware/esp32/gcs/` – ESP32 GCS backend, FC adapter boundary, and message protocol
-- `simulation/` – Simulation setup and results
+- `testing/ardupilot_sitl/` – Host-side pilot-input tests and future SITL validation procedure
 - `testing/` – Test cases and validation reports
 - `media/` – Project images and demonstration videos
 
@@ -64,6 +64,9 @@ The repository will contain:
 - [x] Initial smartphone Web GCS frontend
 - [x] Initial ESP32 Wi-Fi / WebSocket backend
 - [x] Initial JSON command validation and sensor telemetry serialization
+- [x] Single active Web GCS pilot session and browser keepalive timeout
+- [x] Host-side ArduPilot MANUAL_CONTROL mapping tests
+- [x] CI checks for Web GCS JavaScript syntax, host tests, ESP32 build and LittleFS assets
 - [ ] Confirm hardware and component compatibility
 - [ ] Physically test MPU6050 and ultrasonic sensor integration
 - [x] Select ArduPilot Copter as the flight firmware
@@ -78,7 +81,7 @@ The repository will contain:
 
 ArduPilot Copter is the selected flight firmware. The integration design, board shortlist, MAVLink pilot-input plan, and failsafe requirements are documented in [ArduPilot integration plan](firmware/esp32/gcs/ARDUPILOT_INTEGRATION.md). The initial mobile interface is in [firmware/esp32/web/index.html](firmware/esp32/web/index.html). Host-side ArduPilot pilot-input mapping tests are in [testing/ardupilot_sitl](testing/ardupilot_sitl/README.md). The ESP32 backend and locked FC adapter are in [firmware/esp32/gcs/](firmware/esp32/gcs/). See the [GCS setup and test guide](firmware/esp32/README.md) and [message protocol](firmware/esp32/gcs/PROTOCOL.md).
 
-**Current limitation:** The phone interface can connect to the ESP32, exchange test messages, and display external sensor telemetry. Flight commands are deliberately rejected until the exact ArduPilot-compatible board, UART wiring, MAVLink configuration, control-source arbitration, and independent failsafe behavior are verified. The ESP32 MAVLink adapter and end-to-end SITL tests remain pending. Host-side mapping and input-validation unit tests are included in CI; hardware validation is still pending. This is not yet a flight-ready mobile remote.
+**Current limitation:** The phone interface can connect to the ESP32, exchange test messages, and display external sensor telemetry. Flight commands are deliberately rejected until the exact ArduPilot-compatible board, UART wiring, MAVLink configuration, control-source arbitration, and independent failsafe behavior are verified. The ESP32 MAVLink adapter and end-to-end SITL tests remain pending. Host-side mapping and input-validation unit tests are included in CI. A Web GCS JavaScript syntax check has also been added. See the consolidated [project engineering status](docs/PROJECT_STATUS.md). Hardware validation is still pending. This is not yet a flight-ready mobile remote.
 
 ## ⚠️ Safety
 
@@ -88,9 +91,9 @@ All propulsion testing and flight trials will follow appropriate electrical, bat
 
 ## 👨‍💻 Project Status
 
-**Status:** Initial Development
+**Status:** Software foundation implemented; flight-control integration and hardware validation in progress
 
-This repository documents the complete development journey of AeroHero-UAV, including design decisions, experiments, implementation, testing, and improvements.
+There is no fixed ₹7,000–₹8,000 budget cap at present; component selection prioritizes safety, compatibility, reliability and performance. This repository documents the design decisions, experiments, implementation, testing and improvements.
 
 ---
 
