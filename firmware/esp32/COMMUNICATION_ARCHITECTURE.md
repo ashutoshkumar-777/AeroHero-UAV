@@ -33,7 +33,7 @@ The ESP32 must not directly drive motors, generate motor outputs, or replace the
 
 The phone-to-ESP32 link is planned to use Wi-Fi and WebSocket for continuous communication. HTTP may serve the web interface and configuration endpoints. ArduPilot Copter is the selected flight firmware. The exact flight-controller board, UART pinout, baud rate, system IDs and failsafe parameters remain to be verified before the MAVLink adapter is enabled.
 
-MAVLink over UART is the selected integration protocol for ArduPilot Copter. The planned pilot-input message is `MANUAL_CONTROL`; ArduPilot documents the axis mapping and configuration requirements. The ESP32 UART transport and MAVLink parser are not yet implemented, so no flight command is currently sent.
+MAVLink over UART is the selected integration protocol for ArduPilot Copter. A receive-only MAVLink parser now decodes heartbeat, attitude, system/battery status and global position. It is compile-time disabled until the exact FC board, UART pins, logic levels and baud rate are verified. The planned pilot-input message is `MANUAL_CONTROL`; its transmitter and all flight-command forwarding remain unimplemented and locked.
 
 ## 4. Phone Message Validation
 
@@ -168,7 +168,7 @@ All initial integration and motor-command tests must be performed with propeller
 4. Verify that old commands are discarded and reconnection cannot auto-arm.
 5. Test ESP32 restart and FC communication loss.
 6. Select the FC and verify its exact firmware and documented control/telemetry interface.
-7. Implement the FC protocol adapter and verify telemetry parsing.
+7. Verify the receive-only MAVLink telemetry decoder on the selected board, then implement the separate MANUAL_CONTROL transmitter behind a safety gate.
 8. Verify that the ESP32 cannot mask loss of the phone pilot link through an FC heartbeat.
 9. Test the FC's independent failsafe using its documented procedure.
 10. Validate the end-to-end system in simulation and propeller-off bench tests before considering controlled flight evaluation.
