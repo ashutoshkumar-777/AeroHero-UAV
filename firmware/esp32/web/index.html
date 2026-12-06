@@ -116,7 +116,7 @@
         $('message').textContent = 'GCS session error: ' + data.reason;
         if (data.reason === 'PILOT_SESSION_EXPIRED') socket.close();
       } else if (data.type === 'telemetry') {
-        $('fcLink').textContent = data.fc_interface_configured ? 'INTERFACE CONFIGURED' : 'BOARD / LINK PENDING';
+        $('fcLink').textContent = data.mavlink_connected ? 'TELEMETRY ONLINE · CONTROL LOCKED' : (data.fc_interface_configured ? 'INTERFACE CONFIGURED' : 'BOARD / LINK PENDING');
         $('fcLink').className = data.fc_interface_configured ? '' : 'control-lock';
         $('clients').textContent = data.wifi_clients ?? '—';
         $('uptime').textContent = Math.floor((data.uptime_ms || 0) / 1000) + ' s';
