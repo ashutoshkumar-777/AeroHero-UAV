@@ -175,7 +175,8 @@ void GcsServer::sendJson(uint8_t clientId, String message) {
 }
 
 void GcsServer::broadcastTelemetry() {
-    String payload = buildTelemetryJson();\n    websocketServer.broadcastTXT(payload);
+    String payload = buildTelemetryJson();
+    websocketServer.broadcastTXT(payload);
 }
 
 String GcsServer::buildTelemetryJson() const {
