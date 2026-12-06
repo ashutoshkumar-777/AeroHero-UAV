@@ -4,7 +4,7 @@
 
 This document describes the initial phone-browser ↔ ESP32 WebSocket message format.
 
-The current implementation supports connection status, telemetry, JSON validation, numeric bounds, and sequence checking. The flight-controller adapter is a locked placeholder. **No pilot command is currently forwarded to a flight controller.**
+The current implementation supports connection status, telemetry, JSON validation, numeric bounds, sequence checking, and a single active pilot-browser session. ArduPilot Copter is the selected flight firmware, but FC command forwarding remains locked pending board, UART and failsafe verification. The flight-controller adapter is a locked placeholder. **No pilot command is currently forwarded to a flight controller.**
 
 ## 2. Network Endpoints
 
@@ -55,11 +55,15 @@ Bounds enforced by the current parser:
 | `yaw` | -1.0 to +1.0 |
 | `throttle` | 0.0 to 1.0 |
 
-The parser rejects missing/invalid fields, non-finite values, out-of-range values, and duplicate or older sequence numbers.
+The parser rejects missing/invalid fields, non-finite values, out-of-range values, and duplicate or older sequence numbers. Only the first connected browser session is granted the pilot-session role; competing sessions are rejected. Disconnecting the active session clears pilot freshness and sequence state.
 
 **Current response:** `command_rejected` with reason `FC_NOT_CONFIGURED_CONTROL_LOCKED`. This is intentional. A validly shaped message is not an accepted flight command.
 
-### 3.3 Arm and disarm requests
+### 3.3 ArduPilot axis mapping reference
+
+The planned ArduPilot `MANUAL_CONTROL` mapping is `x=pitch`, `y=roll`, `z=throttle/thrust` (0 to +1000), and `r=yaw`. A host-side reference mapping and unit tests live in `testing/ardupilot_sitl/`. This mapping is not yet transmitted by the ESP32.
+
+## 3.4 Arm and disarm requests
 
 The frontend keeps these buttons disabled. If such a message is manually sent, the ESP32 responds with:
 
