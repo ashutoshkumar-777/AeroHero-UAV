@@ -8,6 +8,8 @@ from math import isfinite
 
 def validate_pilot_input(roll, pitch, yaw, throttle):
     values = (roll, pitch, yaw, throttle)
+    if any(isinstance(v, bool) for v in values):
+        raise ValueError("boolean values are not valid pilot inputs")
     if not all(isinstance(v, (int, float)) and isfinite(v) for v in values):
         raise ValueError("pilot inputs must be finite numbers")
     if not all(-1.0 <= v <= 1.0 for v in (roll, pitch, yaw)):
