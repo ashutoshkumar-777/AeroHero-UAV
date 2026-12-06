@@ -65,7 +65,7 @@ The following parameters must be finalized:
 | Arm Width | Pending |
 | Arm Thickness | Pending |
 | Motor Mounting Pattern | Pending |
-| Flight Controller Mounting Pattern | Pending |
+| Flight Controller Mounting Pattern | 30.5 × 30.5 mm target for Kakute H7 V1.5; confirm against final frame |
 | Frame Material | Pending |
 | Total Frame Weight | Pending |
 
@@ -179,7 +179,7 @@ Planned CAD outputs:
 | Wheelbase | TBD |
 | Frame Weight | TBD |
 | Motor Mounting | TBD |
-| FC Mounting | TBD |
+| FC Mounting | 30.5 × 30.5 mm target; final frame fit pending |
 | Battery Position | TBD |
 | CAD Model | Pending |
 
@@ -187,7 +187,7 @@ Planned CAD outputs:
 
 The frame must provide a reliable mechanical foundation for all drone subsystems.
 
-Final dimensions and material selection will be recorded after component compatibility and budget verification.
+Final dimensions and material selection will be recorded after component compatibility, frame fit and supplier availability are verified. There is no fixed ₹7,000–₹8,000 budget cap.
 
 ---
 
