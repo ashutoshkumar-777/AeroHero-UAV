@@ -83,30 +83,63 @@ An individual ESC configuration may also be considered.
 
 **Status:** Selection pending.
 
+
 ## 5. Flight Controller
 
 ### Function
 
-The flight controller is responsible for flight stabilization and motor control.
+The flight controller is the primary flight-control unit responsible for stabilization, attitude estimation, arming, motor mixing, and motor outputs.
+
+It must support the selected ESC and provide a documented communication pathway for the ESP32 companion system.
 
 ### Selection Criteria
 
-- Supported firmware
+- Supported flight-control firmware
 - Processor performance
 - Onboard IMU
 - ESC output support
-- UART availability
-- Telemetry support
+- UART or another documented communication interface
+- Telemetry access
 - Mounting compatibility
 - Power requirements
+- Availability of firmware documentation and configuration tools
 
-### Firmware Considerations
+### Smartphone GCS Compatibility Requirements
 
-Betaflight is a candidate for a racing-focused quadcopter.
+Since the project uses a smartphone-based web GCS instead of purchasing a dedicated RC transmitter, flight-controller compatibility is a critical selection requirement.
 
-Final selection will depend on the flight controller hardware and supported firmware.
+The selected flight controller and firmware must be checked for:
 
-**Status:** Selection pending.
+1. A documented method for receiving external pilot-control inputs from the ESP32.
+2. Support for the required roll, pitch, yaw, and throttle input channels.
+3. A documented method for receiving available flight telemetry.
+4. Supported arming and disarming control mechanisms.
+5. Configurable communication-loss failsafe behaviour.
+6. Compatibility with the ESP32's electrical interface and communication speed.
+7. Firmware-specific configuration requirements and limitations.
+
+**Important:** The presence of a UART port or telemetry support alone does not prove that external pilot-control inputs are supported.
+
+The exact firmware protocol and command pathway must be verified from official documentation before hardware purchase or implementation.
+
+### Firmware Candidates
+
+- Betaflight: Candidate for racing-focused flight control. External control-input compatibility must be verified for the selected version and hardware.
+- ArduPilot: Candidate for evaluating documented MAVLink-based control and telemetry capabilities. Its suitability for the intended racing application must also be evaluated.
+
+These are candidates, not finalized selections.
+
+### Safety Requirements
+
+- Flight stabilization and motor outputs must remain under the flight controller.
+- The ESP32 must not directly generate motor-control signals.
+- The flight controller must retain independent failsafe behaviour.
+- Loss of the smartphone Wi-Fi connection must not result in uncontrolled motor operation.
+
+### Final Selection Status
+
+**Status:** Pending protocol and hardware compatibility verification.
+
 
 ## 6. LiPo Battery
 
