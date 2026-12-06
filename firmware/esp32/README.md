@@ -98,4 +98,4 @@ The phone-to-ESP32 heartbeat must never be allowed to conceal loss of the actual
 
 ## 8. Verification Status
 
-GitHub Actions passed PlatformIO firmware compilation and LittleFS build with the receive-only MAVLink decoder and telemetry JSON path at commit `3f73b1d81bb0a6053daa12a53dd6aa7862a09001`. Newer telemetry-freshness and UI changes are awaiting the latest CI run. Filesystem upload, phone connection, sensor test, ArduPilot SITL execution, and hardware test remain pending until recorded results are available.
+GitHub Actions run [47646031085](https://github.com/ashutoshkumar-777/AeroHero-UAV/actions/runs/47646031085) passed PlatformIO firmware compilation, LittleFS build, JavaScript syntax validation and host-side tests with the receive-only MAVLink decoder and telemetry freshness checks. The newest UI reset and Copter-mode display changes are awaiting the latest CI run. Filesystem upload, phone connection, sensor test, ArduPilot SITL execution, and hardware test remain pending until recorded results are available.
