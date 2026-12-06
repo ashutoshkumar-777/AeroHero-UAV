@@ -60,17 +60,24 @@ The repository will contain:
 
 ## 🚀 Development Roadmap
 
-- [ ] Project documentation
-- [ ] Component selection and budget planning
-- [ ] MPU6050 sensor testing
-- [ ] Ultrasonic sensor testing
-- [ ] Combined sensor integration
-- [ ] Flight controller selection and configuration
-- [ ] Hardware assembly
-- [ ] Ground Control Station development
-- [ ] Telemetry integration
-- [ ] Simulation and validation
-- [ ] Controlled flight testing
+- [x] Core project architecture and safety documentation
+- [x] Initial smartphone Web GCS frontend
+- [x] Initial ESP32 Wi-Fi / WebSocket backend
+- [x] Initial JSON command validation and sensor telemetry serialization
+- [ ] Confirm hardware and component compatibility
+- [ ] Physically test MPU6050 and ultrasonic sensor integration
+- [ ] Select and configure the exact flight controller and firmware
+- [ ] Implement and validate the FC communication adapter
+- [ ] Complete the mobile GCS control path with FC-specific failsafe handling
+- [ ] Hardware assembly and power-system validation
+- [ ] Simulation, bench testing, and communication-loss validation
+- [ ] Controlled RC baseline and then Web GCS evaluation flights
+
+### Mobile GCS software
+
+The initial mobile interface is in [firmware/esp32/web/index.html](firmware/esp32/web/index.html). The ESP32 backend and locked FC adapter are in [firmware/esp32/gcs/](firmware/esp32/gcs/). See the [GCS setup and test guide](firmware/esp32/README.md) and [message protocol](firmware/esp32/gcs/PROTOCOL.md).
+
+**Current limitation:** The phone interface can connect to the ESP32, exchange test messages, and display external sensor telemetry. Flight commands are deliberately rejected until the exact flight controller, supported protocol, wiring, and independent failsafe behavior are verified. This is not yet a flight-ready mobile remote.
 
 ## ⚠️ Safety
 
