@@ -216,7 +216,7 @@ String GcsServer::buildTelemetryJson() const {
     document["wifi_clients"] = WiFi.softAPgetStationNum();
     document["phone_session_active"] = pilotSessionActive;
     document["phone_input_received_recently"] = phonePilotInputFresh;
-    document["fc_connected"] = flightController.isConfigured();
+    document["fc_interface_configured"] = flightController.isConfigured();
     document["control_enabled"] = false;
     document["control_status"] = flightController.status();
     document["sensor_timestamp_ms"] = latestSensorData.timestampMs;
