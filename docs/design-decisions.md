@@ -139,7 +139,7 @@ The GCS should provide:
 | Wireless Communication | Wi-Fi |
 | Live Data Exchange | WebSocket |
 | Configuration | HTTP |
-| Flight Controller Interface | To be selected according to supported firmware and protocol |
+| Flight Controller Interface | MAVLink over UART; receive-only telemetry decoder implemented, command path locked |
 
 ### Control Architecture
 
@@ -197,14 +197,14 @@ Use separate communication interfaces according to subsystem requirements.
 | MPU6050 to ESP32 | I2C |
 | Ultrasonic to ESP32 | GPIO |
 | ESP32 to GCS | Wi-Fi |
-| ESP32 to Flight Controller | To be finalized |
+| ESP32 to Flight Controller | MAVLink over UART; board pinout and baud rate pending |
 | Flight Controller to ESC | Supported FC output protocol |
 
 ### Reasoning
 
 Different subsystems have different communication requirements.
 
-The final protocol will depend on the selected flight controller and supported firmware.
+ArduPilot Copter is selected and MAVLink over UART is the planned interface. The exact FC board, UART, baud rate, source IDs and failsafe configuration must still be verified.
 
 ## 8. Power Management
 
