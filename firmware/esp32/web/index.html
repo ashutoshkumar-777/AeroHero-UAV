@@ -101,7 +101,7 @@
     socket.onerror = () => socket.close();
     socket.onmessage = event => {
       let data; try { data = JSON.parse(event.data); } catch (_) { return; }
-      if (data.type === 'telemetry') {
+      if (data.type === 'hello') {\n        $('message').textContent = data.reason || 'GCS session connected.';\n      } else if (data.type === 'error') {\n        $('message').textContent = 'GCS session error: ' + data.reason;\n      } else if (data.type === 'telemetry') {
         $('fcLink').textContent = data.fc_connected ? 'CONNECTED' : 'NOT CONFIGURED';
         $('fcLink').className = data.fc_connected ? '' : 'control-lock';
         $('clients').textContent = data.wifi_clients ?? '—';
