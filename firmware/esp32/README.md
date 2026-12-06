@@ -6,7 +6,7 @@ The ESP32 is the companion computer for external sensors and the smartphone-base
 
 **The ESP32 is not the flight controller.** A dedicated FC remains responsible for onboard-IMU-based stabilization, arming checks, configured failsafe behavior, motor mixing, and motor outputs.
 
-The mobile interface and ESP32 communication backend are now present as an initial telemetry and command-validation implementation. **Flight-control forwarding remains deliberately locked** until the exact FC hardware, firmware, protocol, wiring, and failsafe behavior are selected and verified.
+The mobile interface and ESP32 communication backend are now present as an initial telemetry and command-validation implementation. **Flight-control forwarding remains deliberately locked** until the exact FC board, UART wiring, MAVLink identity, control-source policy, and failsafe behavior are verified.
 
 ## 2. Current Software Layout
 
@@ -38,7 +38,9 @@ The detailed communication requirements are in [COMMUNICATION_ARCHITECTURE.md](C
 - Mobile-responsive dashboard with joystick and throttle UI.
 - Sensor telemetry fields for MPU6050 and ultrasonic measurements.
 - JSON parsing, message-size checks, numeric range checks, and sequence checks.
-- Explicit FC adapter stub that rejects all flight commands while no FC is selected.
+- Explicit FC adapter stub that rejects all flight commands.
+- Receive-only ArduPilot MAVLink decoder for heartbeat, attitude, battery and position telemetry; compile-time disabled by default until board/UART wiring is verified.
+- One active browser pilot session, 1 Hz session keepalive, 3.5 second session expiry, and 20 Hz pilot-input test stream.
 
 The joystick and throttle currently test the user interface and message path only. Arm/disarm buttons are disabled. No motor command is generated or forwarded.
 
@@ -63,6 +65,7 @@ PlatformIO installs the following libraries from `platformio.ini`:
 - Adafruit BusIO
 - ArduinoJson
 - WebSockets by Links2004
+- MAVLink v2 C library (ArduPilotMega dialect)
 
 The board target `esp32dev` is provisional and must be confirmed against the actual ESP32 board.
 
@@ -79,7 +82,7 @@ The root `platformio.ini` sets the web folder as the LittleFS data directory.
 
 ## 7. Control-Safety Boundary
 
-The current FC adapter returns `NOT_CONFIGURED_CONTROL_LOCKED`. This is intentional.
+The current FC adapter returns `NOT_CONFIGURED_CONTROL_LOCKED`. The optional receive-only MAVLink telemetry decoder is separate and remains disabled by default. This is intentional.
 
 Do not remove the lock or claim that the mobile remote flies the aircraft until all of the following are established:
 
@@ -95,4 +98,4 @@ The phone-to-ESP32 heartbeat must never be allowed to conceal loss of the actual
 
 ## 8. Verification Status
 
-The source has been committed to the repository, but a PlatformIO compile, filesystem upload, phone connection, sensor test, and hardware test have not yet been run in this environment. Treat these as pending until recorded test results are available.
+A previous PlatformIO firmware and LittleFS build passed before the latest MAVLink decoder addition. The current CI run must validate the new dependency and decoder. Filesystem upload, phone connection, sensor test, ArduPilot SITL execution, and hardware test remain pending until recorded results are available.
