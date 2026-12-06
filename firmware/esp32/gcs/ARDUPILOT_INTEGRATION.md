@@ -54,9 +54,9 @@ ArduPilot Copter provides a GCS failsafe based on loss of MAVLink HEARTBEAT mess
 Critical rules for our bridge:
 
 1. The ESP32 must distinguish phone-WebSocket health from its own UART/MAVLink health.
-2. The ESP32 must not keep sending a healthy GCS heartbeat after the phone pilot link has disappeared.
+2. The ESP32 must not keep sending a healthy GCS heartbeat after the phone session expires or the 20 Hz pilot-input stream becomes stale. The 1 Hz browser session ping is not valid pilot input.
 3. Pilot-input messages must have freshness checks and a bounded command age.
-4. On phone disconnect, stale pilot input must stop; no old joystick or throttle value may be replayed.
+4. On phone disconnect or stale pilot input, stop MANUAL_CONTROL and GCS heartbeat; no old joystick or throttle value may be replayed.
 5. Reconnection must not automatically arm or resume a previous command.
 6. The configured ArduPilot GCS failsafe action must be appropriate for the actual test environment and verified in SITL before hardware testing.
 7. RC baseline and phone GCS must not simultaneously command the aircraft unless an explicit, tested source-selection policy exists.
