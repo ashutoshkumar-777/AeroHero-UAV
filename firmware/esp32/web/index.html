@@ -149,6 +149,7 @@
   yawControl.addEventListener('input', () => { yaw = Number(yawControl.value) / 100; $('yawValue').textContent = yawControl.value; sendInput(); });
   $('arm').addEventListener('click', () => socket?.send(JSON.stringify({type:'arm'})));
   $('disarm').addEventListener('click', () => socket?.send(JSON.stringify({type:'disarm'})));
+  setInterval(sendInput, 50); // 20 Hz pilot-input stream; backend currently rejects FC forwarding.
   setInterval(() => {
     if (pilotSessionGranted && socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({type:'ping'}));
