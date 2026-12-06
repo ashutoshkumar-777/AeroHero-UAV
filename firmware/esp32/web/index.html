@@ -77,6 +77,10 @@
       <h2>Live telemetry</h2>
       <div class="stats">
         <div class="stat"><span>UPTIME</span><b id="uptime">—</b></div>
+        <div class="stat"><span>FC MAVLINK</span><b id="mavlinkLink" class="control-lock">DISABLED</b></div>
+        <div class="stat"><span>FC BATTERY</span><b id="fcBattery">—</b></div>
+        <div class="stat"><span>FC ALTITUDE</span><b id="fcAltitude">—</b></div>
+        <div class="stat"><span>FC ATTITUDE</span><b id="fcAttitude">—</b></div>
         <div class="stat"><span>MPU6050</span><b id="imu">WAITING</b></div>
         <div class="stat"><span>ULTRASONIC</span><b id="distance">—</b></div>
         <div class="stat"><span>CONTROL BACKEND</span><b class="control-lock">LOCKED</b></div>
@@ -116,6 +120,14 @@
         $('fcLink').className = data.fc_interface_configured ? '' : 'control-lock';
         $('clients').textContent = data.wifi_clients ?? '—';
         $('uptime').textContent = Math.floor((data.uptime_ms || 0) / 1000) + ' s';
+        $('mavlinkLink').textContent = data.mavlink_connected ? 'HEARTBEAT OK' : 'DISABLED / NO LINK';
+        $('mavlinkLink').className = data.mavlink_connected ? '' : 'control-lock';
+        const fcBattery = data.fc_battery;
+        $('fcBattery').textContent = fcBattery?.valid ? Number(fcBattery.voltage_v).toFixed(2) + ' V' : 'NO DATA';
+        const fcPosition = data.fc_position;
+        $('fcAltitude').textContent = fcPosition?.valid ? Number(fcPosition.relative_altitude_m).toFixed(1) + ' m' : 'NO DATA';
+        const fcAttitude = data.fc_attitude;
+        $('fcAttitude').textContent = fcAttitude?.valid ? (Number(fcAttitude.roll_rad) * 57.2958).toFixed(1) + '° / ' + (Number(fcAttitude.pitch_rad) * 57.2958).toFixed(1) + '°' : 'NO DATA';
         $('inputState').textContent = data.phone_input_received_recently ? 'PHONE INPUT RECEIVED' : 'NO RECENT INPUT';
         const imu = data.mpu6050;
         $('imu').textContent = imu?.valid ? 'VALID · ' + Number(imu.ax).toFixed(1) + ', ' + Number(imu.ay).toFixed(1) + ', ' + Number(imu.az).toFixed(1) : 'INVALID / NO DATA';
