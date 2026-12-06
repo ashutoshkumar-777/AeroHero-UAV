@@ -126,7 +126,9 @@ The exact firmware protocol and command pathway must be verified from official d
 
 #### 1. ArduPilot Copter — Leading Candidate
 
-ArduPilot Copter is our leading candidate for further evaluation because it provides documented support for:
+**Decision: ArduPilot Copter is selected as the project's flight firmware.** Official ArduPilot documentation describes GCS-only Copter operation as possible, although it generally recommends an RC system as the primary control method. Our phone-based GCS objective remains, with a compatible RC system arranged for baseline testing and available as a backup during early evaluation. See `firmware/esp32/gcs/ARDUPILOT_INTEGRATION.md`.
+
+ArduPilot provides documented support for:
 
 - MAVLink-based external pilot inputs.
 - Ground Control Station-based operation.
@@ -135,7 +137,9 @@ ArduPilot Copter is our leading candidate for further evaluation because it prov
 
 Its suitability for our racing-drone requirements, selected hardware, and smartphone-based control architecture must still be verified.
 
-#### 2. Betaflight — Comparison Candidate
+#### 2. Betaflight — Not Selected
+
+ArduPilot Copter is the selected firmware platform. Betaflight remains only a comparison reference in the project's design history.
 
 Betaflight is designed for racing-focused flight control.
 
@@ -208,12 +212,12 @@ The final protocol and hardware compatibility must be verified before implementa
 
 | Item | Current Decision | Status |
 |---|---|---|
-| Flight firmware | ArduPilot Copter | Leading candidate |
-| Flight controller board | To be evaluated | Pending |
+| Flight firmware | ArduPilot Copter | Selected |
+| Flight controller board | Holybro Kakute H7 V2 (preferred compact candidate); Pixhawk 6C Mini alternative | Final board selection pending |
 | Smartphone Web GCS | Primary project control interface | Planned |
-| ESP32 communication | MAVLink over UART, subject to verification | Pending |
+| ESP32 communication | MAVLink over UART | Planned; exact UART configuration pending |
 | Arranged RC transmitter and receiver | Initial testing and backup | To be arranged |
-| Final control protocol | Must match selected hardware and firmware | Pending |
+| Pilot input | MAVLink MANUAL_CONTROL preferred for evaluation | Not implemented; SITL validation pending |
 
 **Important:** Do not purchase flight-critical hardware until the complete compatibility, control-input and safety requirements have been checked.
 
