@@ -70,6 +70,11 @@ void GcsServer::handleWebSocketEvent(
 ) {
     switch (type) {
         case WStype_CONNECTED:
+            // A new browser session starts a new sequence-number stream.
+            havePilotSequence = false;
+            lastPilotSequence = 0;
+            lastValidPilotInputMs = 0;
+            phonePilotInputFresh = false;
             sendJson(clientId, "{\"type\":\"hello\",\"control_enabled\":false,\"reason\":\"FC_NOT_CONFIGURED\"}");
             break;
 
