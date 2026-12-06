@@ -30,7 +30,8 @@ The project is divided into four major subsystems:
 1. **Flight Control System** – Handles stabilization and motor control.
 2. **Embedded System** – ESP32-based sensor experiments and telemetry.
 3. **Hardware System** – Frame, motors, ESC, battery, sensors, and electronics.
-4. **Ground Control Station** – A web-based interface for monitoring and communication.
+4. **Ground Control Station** – A smartphone-accessible web application for pilot inputs, telemetry monitoring, and communication with the drone through the ESP32.
+
 
 ## 🔧 Technologies & Components
 
@@ -51,8 +52,8 @@ The repository will contain:
 - `docs/` – Project documentation and architecture
 - `hardware/` – Components, circuits, wiring, and assembly
 - `firmware/` – ESP32 code and flight controller configuration
-- `ground-control-station/` – Web-based monitoring interface
-- `protocols/` – Communication and telemetry documentation
+- `ground-control-station/` – Smartphone web GCS frontend, virtual controls, and telemetry dashboard
+- `protocols/` – Flight-controller communication, command formats, and telemetry documentation
 - `simulation/` – Simulation setup and results
 - `testing/` – Test cases and validation reports
 - `media/` – Project images and demonstration videos
