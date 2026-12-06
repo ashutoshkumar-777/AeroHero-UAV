@@ -1,7 +1,8 @@
 #include "fc_interface.h"
 
 bool FlightControllerInterface::begin() {
-    // No FC model or protocol has been finalized. Keep control locked.
+    // ArduPilot Copter is selected, but the exact board, UART configuration,
+    // MAVLink identity and failsafe setup are not verified. Keep control locked.
     configured = false;
     return false;
 }
