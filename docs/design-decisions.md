@@ -168,9 +168,9 @@ Therefore:
 
 ### Design Constraint
 
-The project aims to avoid purchasing a dedicated RC transmitter because of the limited project budget.
+The smartphone Web GCS remains the intended primary pilot-control interface. A compatible conventional RC transmitter and receiver may be arranged for initial baseline testing and retained as an independent backup during early Web GCS evaluation. This testing arrangement does not replace the smartphone-control objective.
 
-Smartphone-based control is therefore a core development objective. However, its suitability for actual racing will depend on control latency, reliability, flight-controller compatibility, safety validation, and event regulations.
+Smartphone-based control suitability for actual racing will depend on measured control latency, reliability, flight-controller compatibility, safety validation, and event regulations.
 
 ### Development Strategy
 
@@ -248,15 +248,15 @@ The planned order is:
 
 ## 10. Budget Considerations
 
-The initial target budget is approximately ₹7,000–₹8,000.
-
-Component selection will prioritize:
+There is currently no fixed ₹7,000–₹8,000 budget cap. Component selection will prioritize:
+- Safety
 - Compatibility
 - Reliability
-- Safety
-- Availability 
 - Performance
-- Cost
+- Availability
+- Maintainability
+
+Cost will be tracked, but must not override safety or technical compatibility.
 
 Final costs will be recorded in the hardware BOM.
 
@@ -273,6 +273,16 @@ Every major design change should include:
 - Testing required
 
 ## 12. Current Decision Summary
+
+| Decision | Current status |
+|---|---|
+| Flight firmware | ArduPilot Copter selected |
+| FC communication | MAVLink over UART selected as the planned interface |
+| Pilot input | MANUAL_CONTROL preferred for SITL evaluation; ESP32 forwarding remains locked |
+| Flight-controller board | Holybro Kakute H7 V2 recommended compact candidate; final fit/availability verification pending |
+| Pilot interface | Smartphone Web GCS remains the primary project objective |
+| RC equipment | May be arranged for baseline testing and early backup |
+| Budget | No fixed cap; safety and compatibility first |
 
 | Area | Current Direction |
 |---|---|
