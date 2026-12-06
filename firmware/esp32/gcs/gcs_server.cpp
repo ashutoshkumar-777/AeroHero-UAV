@@ -33,6 +33,7 @@ bool GcsServer::begin() {
 void GcsServer::loop() {
     httpServer.handleClient();
     websocketServer.loop();
+    flightController.pollTelemetry();
 
     const uint32_t now = millis();
     if (pilotSessionActive && lastPhoneHeartbeatMs != 0 &&
@@ -217,9 +218,45 @@ String GcsServer::buildTelemetryJson() const {
     document["phone_session_active"] = pilotSessionActive;
     document["phone_input_received_recently"] = phonePilotInputFresh;
     document["fc_interface_configured"] = flightController.isConfigured();
+    document["mavlink_connected"] = flightController.telemetryConnected();
     document["control_enabled"] = false;
     document["control_status"] = flightController.status();
     document["sensor_timestamp_ms"] = latestSensorData.timestampMs;
+
+    const ArduPilotTelemetry &fcData = flightController.telemetry();
+    JsonObject fcHeartbeat = document["fc_heartbeat"].to<JsonObject>();
+    fcHeartbeat["valid"] = flightController.telemetryConnected();
+    fcHeartbeat["vehicle_type"] = fcData.vehicleType;
+    fcHeartbeat["autopilot_type"] = fcData.autopilotType;
+    fcHeartbeat["system_status"] = fcData.systemStatus;
+    fcHeartbeat["custom_mode"] = fcData.customMode;
+    if (fcData.heartbeatValid) {
+        fcHeartbeat["age_ms"] = static_cast<uint32_t>(millis() - fcData.heartbeatReceivedMs);
+    } else {
+        fcHeartbeat["age_ms"] = nullptr;
+    }
+
+    JsonObject fcAttitude = document["fc_attitude"].to<JsonObject>();
+    fcAttitude["valid"] = fcData.attitudeValid;
+    fcAttitude["roll_rad"] = fcData.rollRad;
+    fcAttitude["pitch_rad"] = fcData.pitchRad;
+    fcAttitude["yaw_rad"] = fcData.yawRad;
+
+    JsonObject fcBattery = document["fc_battery"].to<JsonObject>();
+    fcBattery["valid"] = fcData.batteryValid;
+    fcBattery["voltage_v"] = fcData.batteryVoltageV;
+    fcBattery["current_a"] = fcData.batteryCurrentA;
+    fcBattery["remaining_percent"] = fcData.batteryRemainingPercent;
+
+    JsonObject fcPosition = document["fc_position"].to<JsonObject>();
+    fcPosition["valid"] = fcData.positionValid;
+    fcPosition["latitude_deg"] = fcData.latitudeDeg;
+    fcPosition["longitude_deg"] = fcData.longitudeDeg;
+    fcPosition["relative_altitude_m"] = fcData.relativeAltitudeM;
+    fcPosition["velocity_north_mps"] = fcData.velocityNorthMps;
+    fcPosition["velocity_east_mps"] = fcData.velocityEastMps;
+    fcPosition["velocity_down_mps"] = fcData.velocityDownMps;
+    fcPosition["heading_deg"] = fcData.headingDeg;
 
     JsonObject imu = document["mpu6050"].to<JsonObject>();
     imu["valid"] = latestSensorData.mpu6050.valid;
@@ -240,7 +277,7 @@ String GcsServer::buildTelemetryJson() const {
     sensorHealth["ultrasonic"] = latestSensorHealth.ultrasonicHealthy;
     sensorHealth["system"] = latestSensorHealth.systemHealthy;
 
-    document["message"] = "Telemetry link only; ArduPilot control locked pending board and MAVLink verification";
+    document["message"] = "ArduPilot telemetry is receive-only and disabled by default; flight control remains locked";
 
     String output;
     serializeJson(document, output);
