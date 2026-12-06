@@ -19,6 +19,9 @@ private:
     WebSocketsServer websocketServer{81};
     FlightControllerInterface flightController;
 
+    SensorData latestSensorData;
+    SensorHealth latestSensorHealth;
+
     bool filesystemReady = false;
     bool accessPointReady = false;
     uint32_t lastTelemetryBroadcast = 0;
