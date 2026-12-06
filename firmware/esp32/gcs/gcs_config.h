@@ -9,6 +9,7 @@
 #define GCS_WEBSOCKET_PORT 81
 #define GCS_TELEMETRY_INTERVAL_MS 250UL
 #define GCS_MAX_MESSAGE_LENGTH 256
-// UI diagnostic only; this is NOT an FC failsafe timeout.\n#define GCS_PILOT_INPUT_FRESHNESS_MS 500UL
+// UI diagnostic only; this is NOT an FC failsafe timeout.
+#define GCS_PILOT_INPUT_FRESHNESS_MS 500UL
 
 #endif
