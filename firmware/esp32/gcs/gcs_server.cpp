@@ -167,7 +167,8 @@ void GcsServer::handleMessage(uint8_t clientId, const uint8_t *payload, size_t l
         lastValidPilotInputMs = millis();
         phonePilotInputFresh = true;
 
-        // Deliberately do not forward commands: FC model/protocol is not selected.
+        // Deliberately do not forward commands: ArduPilot hardware and MAVLink setup
+        // are not yet verified; the FC adapter remains safety locked.
         if (!flightController.isConfigured() || !flightController.forwardPilotInput(input)) {
             sendJson(clientId, "{\"type\":\"command_rejected\",\"reason\":\"FC_NOT_CONFIGURED_CONTROL_LOCKED\"}");
             return;
