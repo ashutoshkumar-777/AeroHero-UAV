@@ -2,25 +2,24 @@
 
 ## Purpose
 
-This folder contains host-side tests for the phone-GCS pilot-input schema and the
-ArduPilot `MANUAL_CONTROL` axis mapping. These tests do not arm or control a
-physical aircraft. The ESP32 FC adapter remains locked.
+This folder contains host-side pilot-input validation and an optional
+loopback-only integration test for ArduPilot Copter SITL. The tests do not
+connect to a physical vehicle or arm a vehicle.
 
 ## Axis mapping
 
-ArduPilot documents `MANUAL_CONTROL` as:
+ArduPilot documents MANUAL_CONTROL as:
 
 | MAVLink field | Meaning | AeroHero UI source |
 |---|---|---|
-| `x` | Pitch, -1000 to +1000 | `pitch` |
-| `y` | Roll, -1000 to +1000 | `roll` |
-| `z` | Thrust, 0 to +1000 | `throttle` |
-| `r` | Yaw, -1000 to +1000 | `yaw` |
+| x | Pitch, -1000 to +1000 | pitch |
+| y | Roll, -1000 to +1000 | roll |
+| z | Thrust, 0 to +1000 | throttle |
+| r | Yaw, -1000 to +1000 | yaw |
 
-The mapping is intentionally kept in a small host-side reference module so
-axis inversions and bounds can be tested before a MAVLink adapter is enabled.
+The host-side mapping function and unit tests are in pilot_input.py.
 
-## Run automated tests
+## Run host-side tests
 
 Requires Python 3; no third-party packages are needed:
 
@@ -28,28 +27,50 @@ Requires Python 3; no third-party packages are needed:
 python -m unittest discover -s testing/ardupilot_sitl -p "test_*.py" -v
 ```
 
+## Run the SITL integration test
+
+1. Install ArduPilot Copter SITL and start it locally.
+2. Install the optional Python dependency:
+
+```bash
+python -m pip install -r testing/ardupilot_sitl/requirements-sitl.txt
+```
+
+3. Start SITL with its local TCP MAVLink endpoint (default example: 127.0.0.1:5760).
+4. Run:
+
+```bash
+python testing/ardupilot_sitl/sitl_manual_control_test.py
+```
+
+The script refuses non-loopback endpoints, waits for an ArduPilot heartbeat,
+requests RC_CHANNELS telemetry, sends a small positive pitch MANUAL_CONTROL
+input for up to two seconds, verifies that the configured pitch RC channel
+changes, then returns the simulated input to neutral. It does not arm, take
+off, or send any disarm/flight-mode command.
+
+The SITL parameter MAV_GCS_SYSID should match the test sender system ID 255.
+Review MAV_OPTIONS and the RC channel mapping. The script reports these values
+when SITL exposes them. Do not copy SITL parameter changes blindly to physical
+hardware.
+
 ## Next simulation stage
 
-1. Install ArduPilot SITL and MAVProxy following the official ArduPilot SITL instructions.
-2. Start Copter SITL with the documented simulator defaults.
-3. Connect a GCS and confirm heartbeat, vehicle system ID, mode and status telemetry.
-4. Verify the selected firmware's `MAV_GCS_SYSID`, `MAV_OPTIONS`, `SERIALx_PROTOCOL`, baud rate and GCS failsafe settings against the official documentation.
-5. In a dedicated simulation-only harness, validate pilot-input reception, axis direction, input expiry, and GCS-loss failsafe.
-6. Record the SITL firmware version, parameter file, test output and result in the test log.
-
-Do not copy simulation parameter changes blindly to the physical aircraft.
+After this message-acceptance test passes, validate the GCS heartbeat-loss
+failsafe, input expiry, RC backup takeover and recovery behavior using the
+exact ArduPilot Copter version and parameter set selected for the project.
 
 ## Important limitation
 
-The Python mapping tests are not an end-to-end SITL test and do not prove that
-ArduPilot accepts a message from the ESP32. The official ArduPilot developer
-documentation states that MAVLink pilot input is subject to sender system-ID
-and `MAV_OPTIONS` configuration, and that telemetry-link lag can affect
-responsiveness. Real control forwarding remains disabled until the exact
-flight-controller board, firmware, serial port, control-source arbitration and
-failsafe behavior are verified.
+The Python mapping tests and SITL script do not prove that the ESP32 firmware
+is correctly wired or that the ESP32-to-flight-controller UART implementation
+works. The ESP32 MAVLink adapter and flight-control forwarding remain locked
+until the exact FC board, UART, logic levels, message IDs, source arbitration
+and failsafe behavior are verified.
 
-References:
+## References
+
 - https://docs.ardupilot.org/dev/docs/mavlink-rcinput.html
 - https://docs.ardupilot.org/copter/docs/gcs-failsafe.html
 - https://docs.ardupilot.org/copter/docs/common-gcs-only-operation.html
+- https://mavlink.io/en/index.html
