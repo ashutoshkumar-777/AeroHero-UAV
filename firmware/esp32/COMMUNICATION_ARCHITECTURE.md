@@ -190,10 +190,11 @@ A connected web page, successful serial transmission, or received heartbeat alon
 | End-to-end flight-control forwarding | Not implemented and intentionally disabled |
 | Single active browser pilot session | Implemented in WebSocket backend |
 | ArduPilot MANUAL_CONTROL host mapping tests | Implemented; CI passed |
-| Web GCS JavaScript syntax validation | Implemented in CI; latest workflow pending |
+| Web GCS JavaScript syntax validation | Passed in CI at commit `3f73b1d`; latest UI reset changes pending rerun |
 | Loopback-only ArduPilot SITL MANUAL_CONTROL test | Harness added; SITL execution pending |
-| Python SITL harness syntax | Included in CI; current run pending |
-| Build and hardware validation | Latest firmware build pending; physical tests pending |
+| Python SITL harness syntax | Passed in CI at commit `3f73b1d`; SITL execution pending |
+| ESP32 firmware and LittleFS build | Passed in CI at commit `3f73b1d`; later telemetry freshness changes pending rerun |
+| Physical hardware validation | Pending |
 
 ---
 
