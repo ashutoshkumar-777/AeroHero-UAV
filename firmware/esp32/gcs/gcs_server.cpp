@@ -3,6 +3,8 @@
 #include <ArduinoJson.h>
 #include <LittleFS.h>
 #include <WiFi.h>
+#include <math.h>
+#include <string.h>
 #include "gcs_config.h"
 
 GcsServer *GcsServer::activeInstance = nullptr;
@@ -22,6 +24,7 @@ bool GcsServer::begin() {
     websocketServer.begin();
     websocketServer.onEvent(GcsServer::onWebSocketEvent);
 
+    // Flight control remains disabled until an exact FC and protocol are verified.
     flightController.begin();
 
     return accessPointReady;
@@ -38,8 +41,9 @@ void GcsServer::loop() {
 }
 
 void GcsServer::updateTelemetry(const SensorData &data, const SensorHealth &health) {
-    (void)data;
-    (void)health;
+    latestSensorData = data;
+    latestSensorHealth = health;
+
     const uint32_t now = millis();
     if ((uint32_t)(now - lastTelemetryBroadcast) >= GCS_TELEMETRY_INTERVAL_MS) {
         lastTelemetryBroadcast = now;
@@ -170,7 +174,7 @@ void GcsServer::broadcastTelemetry() {
 }
 
 String GcsServer::buildTelemetryJson() const {
-    StaticJsonDocument<512> document;
+    StaticJsonDocument<768> document;
     document["type"] = "telemetry";
     document["uptime_ms"] = millis();
     document["wifi_clients"] = WiFi.softAPgetStationNum();
@@ -178,6 +182,27 @@ String GcsServer::buildTelemetryJson() const {
     document["fc_connected"] = flightController.isConfigured();
     document["control_enabled"] = false;
     document["control_status"] = flightController.status();
+    document["sensor_timestamp_ms"] = latestSensorData.timestampMs;
+
+    JsonObject imu = document.createNestedObject("mpu6050");
+    imu["valid"] = latestSensorData.mpu6050.valid;
+    imu["ax"] = latestSensorData.mpu6050.accelerationX;
+    imu["ay"] = latestSensorData.mpu6050.accelerationY;
+    imu["az"] = latestSensorData.mpu6050.accelerationZ;
+    imu["gx"] = latestSensorData.mpu6050.gyroscopeX;
+    imu["gy"] = latestSensorData.mpu6050.gyroscopeY;
+    imu["gz"] = latestSensorData.mpu6050.gyroscopeZ;
+    imu["temperature_c"] = latestSensorData.mpu6050.temperature;
+
+    JsonObject ultrasonic = document.createNestedObject("ultrasonic");
+    ultrasonic["valid"] = latestSensorData.ultrasonic.valid;
+    ultrasonic["distance_cm"] = latestSensorData.ultrasonic.distanceCm;
+
+    JsonObject sensorHealth = document.createNestedObject("sensor_health");
+    sensorHealth["mpu6050"] = latestSensorHealth.mpu6050Healthy;
+    sensorHealth["ultrasonic"] = latestSensorHealth.ultrasonicHealthy;
+    sensorHealth["system"] = latestSensorHealth.systemHealthy;
+
     document["message"] = "Telemetry link only; flight control locked pending FC selection";
 
     String output;
