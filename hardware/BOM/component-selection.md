@@ -213,7 +213,8 @@ The protocol decision is MAVLink over UART, with `MANUAL_CONTROL` as the preferr
 | Item | Current Decision | Status |
 |---|---|---|
 | Flight firmware | ArduPilot Copter | Selected |
-| Flight controller board | Holybro Kakute H7 V1.5 recommended compact-racing candidate; Pixhawk 6C Mini alternative for Pixhawk-class redundancy | Final frame-fit and revision verification pending |
+| Frame | TBS Source One V5.1 5-inch X frame, 226 mm wheelbase, 30.5 × 30.5 mm stack | Recommended baseline; user confirmation pending |
+| Flight controller board | Holybro Kakute H7 V1.5 recommended compact-racing candidate; Pixhawk 6C Mini alternative for Pixhawk-class redundancy | Compatible mounting target; final board/revision confirmation pending |
 | Smartphone Web GCS | Primary project control interface | Planned |
 | ESP32 communication | MAVLink over UART | Planned; exact UART configuration pending |
 | Arranged RC transmitter and receiver | Initial testing and backup | To be arranged |
@@ -223,8 +224,9 @@ The protocol decision is MAVLink over UART, with `MANUAL_CONTROL` as the preferr
 
 **Board recommendation:** Holybro Kakute H7 V1.5 is the preferred compact-racing candidate to evaluate first. The current manufacturer specification lists an STM32H743 at 480 MHz, ICM-42688-P IMU, SPA06 barometer, eight motor outputs plus an LED output, six UARTs (UART2 is used internally for Bluetooth), 3S–8S battery input, and a 30.5 × 30.5 mm mounting pattern. The board has no onboard compass; an external compass is available over I2C if the selected navigation setup requires one. Holybro lists an ArduPilot firmware target named `KakuteH7` (4.2.0 and newer). The V2 variant appears out of stock in the Indian listings checked, while V1.5 is listed by Indian distributors; stock and price must be reconfirmed before purchase.
 
-Pixhawk 6C Mini remains the alternative if Pixhawk-class redundancy and vibration isolation are prioritized over compactness. The exact frame size and mounting pattern are still pending, so this is a recommendation, not a purchase or final fit confirmation.
+Pixhawk 6C Mini remains the alternative if Pixhawk-class redundancy and vibration isolation are prioritized over compactness. The proposed frame baseline is the TBS Source One V5.1: 5-inch prop class, 226 mm wheelbase, 30.5 × 30.5 mm and 20 × 20 mm stack mounting, 6 mm arms and approximately 123.5 g frame weight. It physically matches the Kakute H7 V1.5's 30.5 × 30.5 mm pattern on paper. This 5-inch frame/FC pairing is a recommendation pending user confirmation and a final frame/stack clearance check, not a purchase.
 
+Frame listing (India): https://fioparts.com/products/tbs-source-one-v5-1-5-inch-frame-kit
 Official references:
 - https://holybro.com/collections/fpv-electronics/products/kakute-h7
 - https://ardupilot.org/copter/docs/common-holybro-kakuteh7.html
