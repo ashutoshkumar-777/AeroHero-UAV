@@ -81,6 +81,32 @@ void ArduPilotMavlinkTelemetry::handleMessage(const mavlink_message_t &message) 
             break;
         }
 
+        case MAVLINK_MSG_ID_BATTERY_STATUS: {
+            mavlink_battery_status_t battery{};
+            mavlink_msg_battery_status_decode(&message, &battery);
+            if (battery.id == 0) {
+                uint32_t totalMilliVolts = 0;
+                for (size_t i = 0; i < 10; ++i) {
+                    if (battery.voltages[i] == UINT16_MAX) {
+                        break;
+                    }
+                    totalMilliVolts += battery.voltages[i];
+                }
+                if (totalMilliVolts > 0) {
+                    latest.batteryVoltageV = static_cast<float>(totalMilliVolts) / 1000.0f;
+                }
+                latest.batteryCurrentA =
+                    battery.current_battery < 0
+                        ? -1.0f
+                        : static_cast<float>(battery.current_battery) / 100.0f;
+                latest.batteryRemainingPercent = battery.battery_remaining;
+                latest.batteryValid = totalMilliVolts > 0 ||
+                    battery.current_battery >= 0 || battery.battery_remaining >= 0;
+                latest.batteryReceivedMs = now;
+            }
+            break;
+        }
+
         case MAVLINK_MSG_ID_GLOBAL_POSITION_INT: {
             mavlink_global_position_int_t position{};
             mavlink_msg_global_position_int_decode(&message, &position);
