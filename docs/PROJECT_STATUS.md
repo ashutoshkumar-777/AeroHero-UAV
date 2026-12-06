@@ -30,8 +30,8 @@
 | Host-side pilot-input unit tests | Implemented |
 | Loopback-only ArduPilot SITL MANUAL_CONTROL harness | Added; execution pending |
 | Web GCS JavaScript syntax check in CI | Added; current workflow pending |
-| ESP32 MAVLink UART transport | Not implemented |
-| MAVLink FC telemetry decoder | Not implemented |
+| ESP32 receive-only MAVLink UART telemetry transport | Implemented behind a default-disabled compile-time gate; pins pending |
+| MAVLink heartbeat, attitude, battery and position decoder | Implemented; hardware verification pending |
 | Flight-controller command forwarding | Deliberately locked |
 | Arm/disarm and mode commands | Deliberately locked |
 | ArduPilot SITL end-to-end validation | Not completed; local loopback test harness added |
