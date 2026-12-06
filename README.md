@@ -51,9 +51,9 @@ The repository will contain:
 
 - `docs/` – Project documentation and architecture
 - `hardware/` – Components, circuits, wiring, and assembly
-- `firmware/` – ESP32 code and flight controller configuration
-- `ground-control-station/` – Smartphone web GCS frontend, virtual controls, and telemetry dashboard
-- `protocols/` – Flight-controller communication, command formats, and telemetry documentation
+- `firmware/esp32/` – ESP32 firmware and companion-system code
+- `firmware/esp32/web/` – Smartphone Web GCS frontend
+- `firmware/esp32/gcs/` – ESP32 GCS backend, FC adapter boundary, and message protocol
 - `simulation/` – Simulation setup and results
 - `testing/` – Test cases and validation reports
 - `media/` – Project images and demonstration videos
